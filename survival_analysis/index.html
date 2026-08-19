@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survival Analysis, Clearly Explained!!!</title>
-<meta name="description" content="Censoring, Kaplan-Meier, log-rank, hazards, Nelson-Aalen, competing risks, CIF, Aalen-Johansen - and how to catch a curve lying. A clinician's review by Ibrahim Halil Tanboga, MD, PhD.">
+<meta name="description" content="Censoring, Kaplan-Meier, log-rank, hazards, Nelson-Aalen, competing risks, CIF, Aalen-Johansen, and how to catch a curve lying. A clinician's review by Ibrahim Halil Tanboga, MD, PhD.">
 <meta name="author" content="Ibrahim Halil Tanboga, MD, PhD">
 <meta property="og:title" content="Survival Analysis, Clearly Explained!!!">
-<meta property="og:description" content="Censoring, Kaplan-Meier, log-rank, hazards, competing risks - and how to catch a curve lying.">
+<meta property="og:description" content="Censoring, Kaplan-Meier, log-rank, hazards, competing risks, and how to catch a curve lying.">
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -156,6 +156,11 @@ td strong{color:var(--accent)}
 .summary li::before{content:counter(s);position:absolute;left:0;top:2px;width:31px;height:31px;border-radius:50%;
   background:var(--accent);color:#fff;font-family:var(--sans);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
 /* footer */
+.voicenote{margin:56px 0 0;padding:18px 20px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;font-size:16px;line-height:1.6;color:var(--muted)}
+.voicenote .tag{display:block;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.voicenote p{margin:0}
+.voicenote strong{color:var(--text)}
+.voicenote a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 footer{border-top:1px solid var(--border);margin-top:70px;padding-top:28px;font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.65}
 footer .fname{font-weight:700;color:var(--text);font-size:15px}
 footer a{color:var(--accent);text-decoration:none}
@@ -194,7 +199,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 <header class="hero">
   <p class="kicker">A clinician's field guide</p>
   <h1>Survival Analysis,<br>Clearly Explained!!!</h1>
-  <p class="subtitle">Censoring, Kaplan–Meier, log-rank, hazards, Nelson–Aalen, competing risks, CIF, Aalen–Johansen — and how to catch a curve lying.</p>
+  <p class="subtitle">Censoring, Kaplan–Meier, log-rank, hazards, Nelson–Aalen, competing risks, CIF, Aalen–Johansen, and how to catch a curve lying.</p>
   <div class="byline">
     <div class="name">Ibrahim Halil Tanboga, MD, PhD</div>
     <div class="affil">Nisantasi University Medical School, Departments of Biostatistics and Cardiology, Istanbul, Turkey</div>
@@ -205,12 +210,12 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 <nav class="toc" aria-label="Table of contents">
   <h2>Contents</h2>
   <ol>
-    <li><a href="#part1">The problem <span class="t-sub">— and the hero called censoring</span></a></li>
-    <li><a href="#part2">Kaplan–Meier <span class="t-sub">— multiply your way through time</span></a></li>
-    <li><a href="#part3">Log-rank <span class="t-sub">— are two curves really different?</span></a></li>
-    <li><a href="#part4">Hazard <span class="t-sub">— the speedometer, and Nelson–Aalen</span></a></li>
-    <li><a href="#part5">Competing risks <span class="t-sub">— when 1 − KM starts lying</span></a></li>
-    <li><a href="#part6">Detective work with a ruler <span class="t-sub">— informative censoring in the wild</span></a></li>
+    <li><a href="#part1">The problem<span class="t-sub">, and the hero called censoring</span></a></li>
+    <li><a href="#part2">Kaplan–Meier<span class="t-sub">, multiply your way through time</span></a></li>
+    <li><a href="#part3">Log-rank<span class="t-sub">, are two curves really different?</span></a></li>
+    <li><a href="#part4">Hazard<span class="t-sub">, the speedometer, and Nelson–Aalen</span></a></li>
+    <li><a href="#part5">Competing risks<span class="t-sub">, when 1 − KM starts lying</span></a></li>
+    <li><a href="#part6">Detective work with a ruler<span class="t-sub">, informative censoring in the wild</span></a></li>
     <li><a href="#summary">In summary…</a></li>
   </ol>
 </nav>
@@ -232,7 +237,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 
 <p>But look at patient <strong>B</strong>. B moved to another city at month 3 and we never saw them again. Patient <strong>E</strong> joined the study late, so when the study ended we had only watched them for 7 months. Patients <strong>G</strong> and <strong>H</strong> were still alive when the study ended at month 12.</p>
 
-<p>So... what's the 1-year risk of death? We might be tempted to say 4 deaths out of 8 patients = 50%. <strong>Hmm? No. Not yet.</strong> Because B was only watched for 3 months. Treating B like a person we watched for 12 months is not fair — and throwing B away is even worse, because B gave us 3 whole months of good information: B was alive that entire time.</p>
+<p>So... what's the 1-year risk of death? We might be tempted to say 4 deaths out of 8 patients = 50%. <strong>Hmm? No. Not yet.</strong> Because B was only watched for 3 months. Treating B like a person we watched for 12 months is not fair, and throwing B away is even worse, because B gave us 3 whole months of good information: B was alive that entire time.</p>
 
 <div class="callout c-term">
   <span class="tag">⚠ Terminology alert</span>
@@ -241,31 +246,31 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 
 <div class="callout c-key">
   <span class="tag">★ The single most important idea</span>
-  <p><strong>Censoring is not something the patient does. It's something that happens to the camera.</strong> The patient keeps living their life — the camera just stopped rolling.</p>
+  <p><strong>Censoring is not something the patient does. It's something that happens to the camera.</strong> The patient keeps living their life; the camera just stopped rolling.</p>
 </div>
 
-<p>Sometimes the camera stops because the study ended (that's <strong>administrative censoring</strong> — patients G and H did nothing at all; the calendar did it). Sometimes it stops because the patient vanished (<strong>lost to follow-up</strong> — that's B). Either way, a censored patient is <strong>not a missing row</strong>. It's partial information with a direction: we don't know <em>when</em> B's event happens... but we know it happens <strong>after month 3</strong>. In other words, censoring doesn't say "no event." It says "no event <em>yet, as far as we saw</em>."</p>
+<p>Sometimes the camera stops because the study ended (that's <strong>administrative censoring</strong>: patients G and H did nothing at all; the calendar did it). Sometimes it stops because the patient vanished (<strong>lost to follow-up</strong>, that's B). Either way, a censored patient is <strong>not a missing row</strong>. It's partial information with a direction: we don't know <em>when</em> B's event happens... but we know it happens <strong>after month 3</strong>. In other words, censoring doesn't say "no event." It says "no event <em>yet, as far as we saw</em>."</p>
 
 <p>That's why survival data has two columns per patient, and we write both down: the <strong>time</strong> (how long did we watch?) and the <strong>status</strong> (event, or censored?). For A that's (2, event); for B it's (3, censored). These two little columns are the raw material for everything below. Small bam.</p>
 
 <div class="callout c-note">
   <span class="tag">Note</span>
-  <p>There are fancier flavors too — left censoring, interval censoring — but those are Quests for another day.</p>
+  <p>There are fancier flavors too, such as left censoring and interval censoring, but those are Quests for another day.</p>
 </div>
 
-<p>One more thing, and it's sneaky: everything below assumes the censoring is <strong>not informative</strong>. Whatever the reason the camera turned off — end of study, loss to follow-up — the patients whose observation ends at any given moment must not be systematically sicker (or healthier) than the patients who remain under observation. The math cannot check that for you. Only the clinical story can. (Hold this thought. In Part 6, we'll catch a real trial where it breaks.)</p>
+<p>One more thing, and it's sneaky: everything below assumes the censoring is <strong>not informative</strong>. Whatever the reason the camera turned off, whether end of study or loss to follow-up, the patients whose observation ends at any given moment must not be systematically sicker (or healthier) than the patients who remain under observation. The math cannot check that for you. Only the clinical story can. (Hold this thought. In Part 6, we'll catch a real trial where it breaks.)</p>
 
-<h2 class="part" id="part2"><span class="num">Part 2</span>Kaplan–Meier — multiply your way through time</h2>
+<h2 class="part" id="part2"><span class="num">Part 2</span>Kaplan–Meier, multiply your way through time</h2>
 
-<p>So how do we use <em>all</em> of the information? Here's the trick, and it's beautiful: instead of asking one big scary question — "what's the probability of surviving 12 months?" — we ask a chain of tiny easy questions: "given that you made it to <em>this</em> event time, what fraction survived <em>this</em> moment?" Then we <strong>multiply the answers together</strong>.</p>
+<p>So how do we use <em>all</em> of the information? Here's the trick, and it's beautiful: instead of asking one big scary question ("what's the probability of surviving 12 months?"), we ask a chain of tiny easy questions: "given that you made it to <em>this</em> event time, what fraction survived <em>this</em> moment?" Then we <strong>multiply the answers together</strong>.</p>
 
 <p>Let's just do it.</p>
 
-<p>At <strong>month 2</strong>, all 8 patients are in the game (this group is called the <strong>risk set</strong> — the folks still at bat), and 1 of them dies. The fraction surviving that moment is 7/8. So the curve drops to <strong>1 × 7/8 = 0.875</strong>.</p>
+<p>At <strong>month 2</strong>, all 8 patients are in the game (this group is called the <strong>risk set</strong>, the folks still at bat), and 1 of them dies. The fraction surviving that moment is 7/8. So the curve drops to <strong>1 × 7/8 = 0.875</strong>.</p>
 
 <p>At month 3, B is censored. The curve does <strong>not</strong> drop... but let's remember that B is now out of the risk set.</p>
 
-<p>At <strong>month 5</strong>, only 6 patients are in the risk set — and 2 die. The fraction surviving is 4/6. Likewise, we multiply: <strong>0.875 × 4/6 = 0.583</strong>.</p>
+<p>At <strong>month 5</strong>, only 6 patients are in the risk set, and 2 die. The fraction surviving is 4/6. Likewise, we multiply: <strong>0.875 × 4/6 = 0.583</strong>.</p>
 
 <p>At <strong>month 9</strong>, 3 patients remain and 1 dies. Multiply again, boop boop: <strong>0.583 × 2/3 = 0.389</strong>.</p>
 
@@ -278,7 +283,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 
 <div class="callout c-note">
   <span class="tag">Note</span>
-  <p>The fancy name for this is the "product-limit estimator" — because it is the limit of products. Statisticians: masters of naming things.</p>
+  <p>The fancy name for this is the "product-limit estimator", because it is the limit of products. Statisticians: masters of naming things.</p>
 </div>
 
 <figure>
@@ -289,33 +294,32 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 <div class="squatch">
   <span class="who">🦧 StatSquatch has a question</span>
   <p><em>"Hey! If the curve doesn't drop at censoring... does censoring even DO anything?"</em></p>
-  <p>Great question, 'Squatch! Censoring shrinks the <strong>denominator</strong> of the <em>next</em> step. After B left, the next death divided by 6 instead of 7 — a bigger drop. The curve remembers B by leaning harder on everyone who stayed. <span class="bam">BAM!</span></p>
+  <p>Great question, 'Squatch! Censoring shrinks the <strong>denominator</strong> of the <em>next</em> step. After B left, the next death divided by 6 instead of 7, a bigger drop. The curve remembers B by leaning harder on everyone who stayed. <span class="bam">BAM!</span></p>
 </div>
 
-<p>Two things people get wrong all the time. One: our curve ends at 0.39, and it is <strong>not</strong> forced down to zero — the last two patients were censored, so past month 12 we simply have no information. Two: the <strong>event risk</strong> by time t is 1 − S(t) — at 12 months, 1 − 0.39 = 61% — but hold that thought, because that little formula has a booby trap hiding in it (Part 5).</p>
+<p>Two things people get wrong all the time. One: our curve ends at 0.39, and it is <strong>not</strong> forced down to zero: the last two patients were censored, so past month 12 we simply have no information. Two: the <strong>event risk</strong> by time t is 1 − S(t), which at 12 months is 1 − 0.39 = 61%, but hold that thought, because that little formula has a booby trap hiding in it (Part 5).</p>
 
-<div class="slot">
-  <span class="icon">🖼️</span>
-  <div class="t">[ INSERT YOUR NEJM KAPLAN–MEIER FIGURE HERE ]</div>
-  <div class="s">Drop in the published curve you want to dissect</div>
-</div>
+<figure>
+  <div class="figbox"><img src="KM.png" alt="Published trial figure: death from any cause, empagliflozin versus placebo, plotted as percentage with event, with a number at risk table."></div>
+  <figcaption><b>Figure 2b.</b> A published curve in the wild: death from any cause, empagliflozin versus placebo, hazard ratio 0.96 (95% CI, 0.78 to 1.19). Look at the y-axis: it plots the <em>percentage with event</em>, so this is 1 − S(t) climbing, not survival falling. And read the Number at Risk row before you trust the tail: it runs from 3262 down to 148 by day 810.</figcaption>
+</figure>
 
-<p>When the Methods section says, <em>"Survival curves were estimated with the use of the Kaplan–Meier method,"</em> you now know it means: multiply the conditional survival fractions at every event time. And here's how to read the figure like a detective: check the <strong>y-axis</strong> (survival going down, or 1 − S going up?), check <strong>time zero</strong> (randomization? procedure?), find the little <strong>tick marks</strong> (those are censored patients — the curve doesn't drop there), check <strong>when the curves separate</strong> (early? late? briefly?), and most of all, read the <strong>Number at Risk</strong> table under the plot. When the tail of a curve is standing on 5 patients, that dramatic late step is not a discovery. It's 1/5 of one leaf. The <strong>median survival</strong> is only real if the curve actually crosses 0.50. And don't settle for the p-value — read the <strong>absolute difference</strong> at a fixed time straight off the curves: "84% vs 77%" says more than "p = 0.03" ever will.</p>
+<p>When the Methods section says, <em>"Survival curves were estimated with the use of the Kaplan–Meier method,"</em> you now know it means: multiply the conditional survival fractions at every event time. And here's how to read the figure like a detective: check the <strong>y-axis</strong> (survival going down, or 1 − S going up?), check <strong>time zero</strong> (randomization? procedure?), find the little <strong>tick marks</strong> (those are censored patients, the curve doesn't drop there), check <strong>when the curves separate</strong> (early? late? briefly?), and most of all, read the <strong>Number at Risk</strong> table under the plot. When the tail of a curve is standing on 5 patients, that dramatic late step is not a discovery. It's 1/5 of one leaf. The <strong>median survival</strong> is only real if the curve actually crosses 0.50. And don't settle for the p-value; read the <strong>absolute difference</strong> at a fixed time straight off the curves: "84% vs 77%" says more than "p = 0.03" ever will.</p>
 
 <div class="callout c-key">
   <span class="tag">Bonus decoder</span>
-  <p>The Methods will also report a <em>hazard ratio (HR)</em> — say, HR = 0.70. That means: among patients still event-free at any given moment, the treatment arm's <strong>instantaneous event rate</strong> is 70% of the control's (what a "hazard" is comes in Part 4). It does <strong>not</strong> mean "each patient's risk dropped by 30%," and it does not mean "5-year risk fell by 30%." A rate and an accumulated risk are different animals — hold on, we're getting there.</p>
+  <p>The Methods will also report a <em>hazard ratio (HR)</em>. Say it's HR = 0.70. That means: among patients still event-free at any given moment, the treatment arm's <strong>instantaneous event rate</strong> is 70% of the control's (what a "hazard" is comes in Part 4). It does <strong>not</strong> mean "each patient's risk dropped by 30%," and it does not mean "5-year risk fell by 30%." A rate and an accumulated risk are different animals. Hold on, we're getting there.</p>
 </div>
 
-<h2 class="part" id="part3"><span class="num">Part 3</span>Log-rank — are two curves really different?</h2>
+<h2 class="part" id="part3"><span class="num">Part 3</span>Log-rank, are two curves really different?</h2>
 
 <p>Now imagine two curves, treatment and control, and they look different. Different... or just noisy? That's a job for the <strong>log-rank test</strong>, and the idea is adorably fair.</p>
 
-<p>At every single event time, we freeze the picture and ask: <em>if the two groups were truly identical (the null hypothesis), how should this event be shared?</em> If the risk set has 6 treatment patients and 4 control patients, then a fair world expects 6/10 = 0.6 of that event to belong to the treatment group. Not 0.5 — 0.6, because the fair share follows the risk set.</p>
+<p>At every single event time, we freeze the picture and ask: <em>if the two groups were truly identical (the null hypothesis), how should this event be shared?</em> If the risk set has 6 treatment patients and 4 control patients, then a fair world expects 6/10 = 0.6 of that event to belong to the treatment group. Not 0.5, but 0.6, because the fair share follows the risk set.</p>
 
 <figure>
   <div class="figbox"><img src="survq_fig3_logrank_en.png" alt="Log-rank test: at each event time, the observed number of events is compared with the fair share expected from the risk sets."></div>
-  <figcaption><b>Figure 3.</b> Observed minus expected, one event time at a time — the fair share always follows the risk set.</figcaption>
+  <figcaption><b>Figure 3.</b> Observed minus expected, one event time at a time, and the fair share always follows the risk set.</figcaption>
 </figure>
 
 <p>Then, for every event time, we take <strong>observed minus expected</strong>, add them all up, divide the square of that total by its variance... and that gives us a chi-squared value, and the chi-squared value gives us a <strong>p-value</strong>. Small p-value: hard to believe the curves are the same. <span class="bam">Double BAM!!</span></p>
@@ -324,10 +328,10 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 
 <div class="callout c-note">
   <span class="tag">Note</span>
-  <p>The log-rank test tells you <em>whether</em> the survival experiences differ. It does <strong>not</strong> tell you <em>by how much</em> (no hazard ratio, no risk difference), or <em>when</em> (early? late?). And when curves cross — early harm, late benefit — the pluses and minuses can cancel, and log-rank can shrug at a real effect. So "p = 0.20" does not prove two curves are the same. It just means the fair-share bookkeeping wasn't convinced.</p>
+  <p>The log-rank test tells you <em>whether</em> the survival experiences differ. It does <strong>not</strong> tell you <em>by how much</em> (no hazard ratio, no risk difference), or <em>when</em> (early? late?). And when curves cross, say early harm then late benefit, the pluses and minuses can cancel, and log-rank can shrug at a real effect. So "p = 0.20" does not prove two curves are the same. It just means the fair-share bookkeeping wasn't convinced.</p>
 </div>
 
-<h2 class="part" id="part4"><span class="num">Part 4</span>Hazard — the speedometer (and Nelson–Aalen, the adding machine)</h2>
+<h2 class="part" id="part4"><span class="num">Part 4</span>Hazard, the speedometer (and Nelson–Aalen, the adding machine)</h2>
 
 <p>So far we've talked about the probability of <em>surviving up to</em> a time. The <strong>hazard</strong>, h(t), is a different animal: among the patients who are still event-free <strong>right now</strong>, how fast are events happening <strong>right now</strong>?</p>
 
@@ -335,7 +339,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 
 <div class="callout c-term">
   <span class="tag">⚠ Terminology alert</span>
-  <p>Add up all the hazard from time 0 to time t and you get the <strong>cumulative hazard, H(t)</strong> — the total risk-speed accumulated so far. And there's a wonderfully simple way to estimate it, called <strong>Nelson–Aalen</strong>: at each event time, just add <strong>d/n</strong> — events divided by the risk set.</p>
+  <p>Add up all the hazard from time 0 to time t and you get the <strong>cumulative hazard, H(t)</strong>, the total risk-speed accumulated so far. And there's a wonderfully simple way to estimate it, called <strong>Nelson–Aalen</strong>: at each event time, just add <strong>d/n</strong>, events divided by the risk set.</p>
 </div>
 
 <p>For our 8 patients: H(9) = 1/8 + 2/6 + 1/3 = <strong>0.79</strong>.</p>
@@ -350,20 +354,20 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
   <figcaption><b>Figure 4.</b> The hazard is an instantaneous rate; Nelson–Aalen stacks those rates into a cumulative hazard.</figcaption>
 </figure>
 
-<p>And here's the magic decoder ring between the two worlds: <strong>S(t) = e<sup>−H(t)</sup></strong>. Try it: e<sup>−0.79</sup> ≈ 0.45, and our KM estimate was 0.39 — close, but not identical, because with tiny risk sets the product and the exponent disagree a little. With big studies they nearly kiss. Bonus trap: H = 0.70 does <strong>not</strong> mean 70% risk. It means S = e<sup>−0.70</sup> ≈ 0.50... a 50% risk. <span class="bam">BAM!</span></p>
+<p>And here's the magic decoder ring between the two worlds: <strong>S(t) = e<sup>−H(t)</sup></strong>. Try it: e<sup>−0.79</sup> ≈ 0.45, and our KM estimate was 0.39, close but not identical, because with tiny risk sets the product and the exponent disagree a little. With big studies they nearly kiss. Bonus trap: H = 0.70 does <strong>not</strong> mean 70% risk. It means S = e<sup>−0.70</sup> ≈ 0.50... a 50% risk. <span class="bam">BAM!</span></p>
 
-<h2 class="part" id="part5"><span class="num">Part 5</span>Competing risks — when 1 − KM starts lying</h2>
+<h2 class="part" id="part5"><span class="num">Part 5</span>Competing risks, when 1 − KM starts lying</h2>
 
 <p>Okay. Remember that booby trap from Part 2? Time to spring it.</p>
 
-<p>Imagine that now the event we care about is <strong>not</strong> death — it's valve reintervention. And imagine some patients <strong>die before ever having one</strong>. Here's the uncomfortable truth: a patient who died can never, ever have a reintervention afterwards. Death didn't just turn the camera off, like censoring does — the film keeps rolling for a censored patient, we just can't watch it. For the dead patient, <strong>the film is over</strong>. Death removed the event from the universe. That's called a <strong>competing risk</strong>.</p>
+<p>Imagine that now the event we care about is <strong>not</strong> death, it's valve reintervention. And imagine some patients <strong>die before ever having one</strong>. Here's the uncomfortable truth: a patient who died can never, ever have a reintervention afterwards. Death didn't just turn the camera off, like censoring does. The film keeps rolling for a censored patient, we just can't watch it. For the dead patient, <strong>the film is over</strong>. Death removed the event from the universe. That's called a <strong>competing risk</strong>.</p>
 
 <div class="callout c-trap">
   <span class="tag">☠ The trap</span>
-  <p>So what happens if we do the lazy thing — treat those deaths like ordinary censoring and plot 1 − KM? The KM machinery assumes a censored patient's future is represented by the people who remain. So it quietly hands out imaginary future reinterventions to dead patients. The curve climbs higher than the truth. <strong>Wah-wah.</strong></p>
+  <p>So what happens if we do the lazy thing and treat those deaths like ordinary censoring, then plot 1 − KM? The KM machinery assumes a censored patient's future is represented by the people who remain. So it quietly hands out imaginary future reinterventions to dead patients. The curve climbs higher than the truth. <strong>Wah-wah.</strong></p>
 </div>
 
-<p>Let's catch it red-handed with a tiny cohort — <strong>100 patients, 2 years, no dropouts</strong> — and compute everything by hand:</p>
+<p>Let's catch it red-handed with a tiny cohort of <strong>100 patients, 2 years, no dropouts</strong>, and compute everything by hand:</p>
 
 <div class="tablewrap">
 <table>
@@ -377,7 +381,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 </table>
 </div>
 
-<p>That last column has a fancy name: the <strong>cause-specific hazard</strong> — the rate of <em>this</em> event among patients still alive and event-free right now. "At month 12, among the 90 patients still in the game, the reintervention rate was 9/90." That is a plain fact about the observed world. And notice: to compute it, you <em>must</em> drop the dead from the denominator — dead patients are not at risk. In software, the way you do that is to code death as <code>status = 0</code>... which looks exactly like censoring. <strong>That coding is not a sin. It's the denominator's truth.</strong></p>
+<p>That last column has a fancy name: the <strong>cause-specific hazard</strong>, the rate of <em>this</em> event among patients still alive and event-free right now. "At month 12, among the 90 patients still in the game, the reintervention rate was 9/90." That is a plain fact about the observed world. And notice: to compute it, you <em>must</em> drop the dead from the denominator, because dead patients are not at risk. In software, the way you do that is to code death as <code>status = 0</code>... which looks exactly like censoring. <strong>That coding is not a sin. It's the denominator's truth.</strong></p>
 
 <p>Now build the honest curve, called the <strong>cumulative incidence function (CIF)</strong>, with the <strong>Aalen–Johansen</strong> estimator. Its bookkeeping is exactly the two-step story you'd tell a patient: <em>first you must arrive at that moment with no event of any kind, then that moment's rate hits you.</em></p>
 
@@ -386,7 +390,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
   (probability of arriving event-free, S(t−)) × (this event's share of the common risk set, d/n)
 </div>
 
-<p>The event-free chain (using ALL events — that's the secret): S(6) = 0.90 → S(12) = 0.81 → S(18) = 0.54. So:</p>
+<p>The event-free chain (using ALL events, that's the secret): S(6) = 0.90 → S(12) = 0.81 → S(18) = 0.54. So:</p>
 
 <div class="callout c-check">
   <span class="tag">✓ The honest answer</span>
@@ -394,18 +398,18 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
   <p>And the lazy curve? 1 − KM censors the deaths and multiplies only at reintervention times: 1 − (1 − 9/90)(1 − 6/54) = 1 − 0.90 × 8/9 = <strong>20%</strong>.</p>
 </div>
 
-<p>Stare at those two calculations. <strong>They use the exact same bricks</strong> — the rates 9/90 and 6/54 appear in both! The only difference is the building: Aalen–Johansen multiplies each rate by the honest "arrived there event-free in the real world" probability (0.90, then 0.54 — dragged down by deaths), while KM multiplies the rates in a fantasy world where death never removes anyone. Same bricks, different buildings — and only one of them is on the map. And the books always balance: event-free 0.48 + reintervention CIF 0.15 + death CIF 0.37 = <strong>1</strong>. Every patient is somewhere. Nobody is invented, nobody is lost.</p>
+<p>Stare at those two calculations. <strong>They use the exact same bricks</strong>. The rates 9/90 and 6/54 appear in both! The only difference is the building: Aalen–Johansen multiplies each rate by the honest "arrived there event-free in the real world" probability (0.90, then 0.54, dragged down by deaths), while KM multiplies the rates in a fantasy world where death never removes anyone. Same bricks, different buildings, and only one of them is on the map. And the books always balance: event-free 0.48 + reintervention CIF 0.15 + death CIF 0.37 = <strong>1</strong>. Every patient is somewhere. Nobody is invented, nobody is lost.</p>
 
 <figure>
   <div class="figbox"><img src="survq_fig5_cif_en.png" alt="Cumulative incidence function versus the naive 1 minus Kaplan-Meier curve, with the gap widening over three years."></div>
-  <figcaption><b>Figure 5.</b> A longer simulated cohort, same disease: by 3 years the naive curve says 30% while the truth is 22% — the gap only grows.</figcaption>
+  <figcaption><b>Figure 5.</b> A longer simulated cohort, same disease: by 3 years the naive curve says 30% while the truth is 22%, and the gap only grows.</figcaption>
 </figure>
 
 <p>So why exactly does 1 − KM lie? Two layers:</p>
 
-<p><strong>Layer 1 (the assumption reading):</strong> KM's censoring logic says "let the people who remain represent the future of the people who left." But the dead are usually <em>not</em> like the survivors — sicker patients both die more <em>and</em> would have needed reintervention more. And you can never check this, even in principle, because reintervention-after-death is unobservable. So treating death as censoring is typically <strong>informative censoring in its most untestable form</strong>.</p>
+<p><strong>Layer 1 (the assumption reading):</strong> KM's censoring logic says "let the people who remain represent the future of the people who left." But the dead are usually <em>not</em> like the survivors, since sicker patients both die more <em>and</em> would have needed reintervention more. And you can never check this, even in principle, because reintervention-after-death is unobservable. So treating death as censoring is typically <strong>informative censoring in its most untestable form</strong>.</p>
 
-<p><strong>Layer 2 (the estimand reading — the deeper one):</strong> even if deaths were perfectly random and innocent, 1 − KM would <em>still</em> overshoot, because it answers a different question: <em>"what would the reintervention risk be in a hypothetical world where death was abolished?"</em> The clinical question is usually about the observed world: <em>"what fraction of my patients will actually have a reintervention by 2 years?"</em> That's the CIF.</p>
+<p><strong>Layer 2 (the estimand reading, the deeper one):</strong> even if deaths were perfectly random and innocent, 1 − KM would <em>still</em> overshoot, because it answers a different question: <em>"what would the reintervention risk be in a hypothetical world where death was abolished?"</em> The clinical question is usually about the observed world: <em>"what fraction of my patients will actually have a reintervention by 2 years?"</em> That's the CIF.</p>
 
 <div class="callout c-key">
   <span class="tag">★ The verdict</span>
@@ -436,20 +440,19 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 </table>
 </div>
 
-<p>And <strong>Nelson–Aalen is the shared brick of both worlds</strong>: it adds up d/n — in the single-event world that's H(t); in the competing world, each cause's d/n increments feed straight into Aalen–Johansen.</p>
+<p>And <strong>Nelson–Aalen is the shared brick of both worlds</strong>: it adds up d/n, and in the single-event world that's H(t); in the competing world, each cause's d/n increments feed straight into Aalen–Johansen.</p>
 
-<div class="slot">
-  <span class="icon">🖼️</span>
-  <div class="t">[ INSERT YOUR NEJM CUMULATIVE-INCIDENCE FIGURE HERE ]</div>
-  <div class="s">Bonus points if deaths were censored instead of competing</div>
-</div>
+<figure>
+  <div class="figbox"><img src="CIF.png" alt="Published trial figure: first hospitalization for heart failure plotted as estimated cumulative incidence, with a number at risk table."></div>
+  <figcaption><b>Figure 5b.</b> The same trial, a different panel: first hospitalization for heart failure, hazard ratio 0.77 (95% CI, 0.60 to 0.98). The y-axis says <em>estimated cumulative incidence</em>, which is the language of this Part, and death is the competing risk sitting quietly in the background.</figcaption>
+</figure>
 
 <div class="callout c-check">
-  <span class="tag">✓ Detective checklist — competing-risk edition</span>
-  <p>Does the y-axis say <em>cumulative incidence</em>? Were deaths treated as a <strong>competing risk</strong> (Aalen–Johansen / CIF) or "censored" (the 1 − KM trap)? Is there a Gray's test where you'd expect one? If a "cumulative incidence" curve was built by censoring deaths in a population where lots of people die — you've found the classic mistake in the wild. Frame it.</p>
+  <span class="tag">✓ Detective checklist: competing-risk edition</span>
+  <p>Does the y-axis say <em>cumulative incidence</em>? Were deaths treated as a <strong>competing risk</strong> (Aalen–Johansen / CIF) or "censored" (the 1 − KM trap)? Is there a Gray's test where you'd expect one? If a "cumulative incidence" curve was built by censoring deaths in a population where lots of people die, you've found the classic mistake in the wild. Frame it.</p>
 </div>
 
-<h2 class="part" id="part6"><span class="num">Part 6</span>Detective work with a ruler — catching informative censoring in the wild</h2>
+<h2 class="part" id="part6"><span class="num">Part 6</span>Detective work with a ruler, catching informative censoring in the wild</h2>
 
 <p>One last mini-Quest, and it's my favorite, because you can do it with a ruler. Oncologist Vinay Prasad calls this kind of thing "the truth hiding in plain sight," and his classic example is a big breast-cancer trial of everolimus (BOLERO-2). Here's the trick, and it rests on one tiny identity:</p>
 
@@ -458,28 +461,28 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
   the drop in Number at Risk = events + censored
 </div>
 
-<p>The curve shows you the events. The table shows you the drop. So the censoring — even when nobody reports it — is just <strong>subtraction</strong>. Let's do it (ruler math, so all numbers are approximate):</p>
+<p>The curve shows you the events. The table shows you the drop. So the censoring, even when nobody reports it, is just <strong>subtraction</strong>. Let's do it (ruler math, so all numbers are approximate):</p>
 
-<p>The treatment arm starts with <strong>485 patients</strong>. In the first scan interval the PFS curve falls about 12% → roughly <strong>60 events</strong>. So the number at risk should be about 485 − 60 ≈ <strong>426</strong>. The table says <strong>398</strong>. Missing: <strong>~28 people ≈ 7% of the arm — censored in the very first interval.</strong> Same arithmetic on the control arm (239 start, ~25% fall ≈ 60 events → expect ~179): the table says 177. <strong>Less than 1% censored.</strong></p>
+<p>The treatment arm starts with <strong>485 patients</strong>. In the first scan interval the PFS curve falls about 12% → roughly <strong>60 events</strong>. So the number at risk should be about 485 − 60 ≈ <strong>426</strong>. The table says <strong>398</strong>. Missing: <strong>~28 people ≈ 7% of the arm, censored in the very first interval.</strong> Same arithmetic on the control arm (239 start, ~25% fall ≈ 60 events → expect ~179): the table says 177. <strong>Less than 1% censored.</strong></p>
 
 <figure>
   <div class="figbox"><img src="survq_fig6_ruler_en.png" alt="Reconstructing censoring from the number-at-risk table: 7% censored in the treatment arm versus under 1% in the control arm."></div>
   <figcaption><b>Figure 6.</b> Ruler math on the Number at Risk table: a 7% versus &lt;1% asymmetry in the very first interval.</figcaption>
 </figure>
 
-<p>7% versus 1%. Could it be innocent — late enrollees hitting the data cutoff? <strong>No — and here's the beautiful part.</strong> Patients are randomized <em>contemporaneously</em> (block randomization, continuously over calendar time), so administrative censoring at any cutoff date must hit both arms at <em>equal percentages</em>. The calendar cannot create this asymmetry. Only the <strong>arm</strong> can. And what differs between arms? The pill.</p>
+<p>7% versus 1%. Could it be innocent, say late enrollees hitting the data cutoff? <strong>No, and here's the beautiful part.</strong> Patients are randomized <em>contemporaneously</em> (block randomization, continuously over calendar time), so administrative censoring at any cutoff date must hit both arms at <em>equal percentages</em>. The calendar cannot create this asymmetry. Only the <strong>arm</strong> can. And what differs between arms? The pill.</p>
 
-<p>Now connect the dots. The endpoint is progression-free survival, and PFS has a censoring mechanism overall survival doesn't: <strong>the scan</strong>. You can recover a patient's vital status from registries even if they never show up again — but you cannot recover a progression date without the scan. So who silently exits a PFS analysis? The patient too sick from side effects to come in. And <em>who</em> is that? Not the 45-year-old marathoner — the frail 72-year-old. Which means the patients being censored are <strong>systematically frailer than the ones who remain</strong>... and that is precisely the assumption from Part 1, breaking in broad daylight: <strong>informative censoring.</strong> Direction of the bias? The worst-prognosis patients quietly leave the treatment arm, so the treatment's PFS curve gets prettier. <strong>Wah-wah.</strong></p>
+<p>Now connect the dots. The endpoint is progression-free survival, and PFS has a censoring mechanism overall survival doesn't: <strong>the scan</strong>. You can recover a patient's vital status from registries even if they never show up again, but you cannot recover a progression date without the scan. So who silently exits a PFS analysis? The patient too sick from side effects to come in. And <em>who</em> is that? Not the 45-year-old marathoner, but the frail 72-year-old. Which means the patients being censored are <strong>systematically frailer than the ones who remain</strong>... and that is precisely the assumption from Part 1, breaking in broad daylight: <strong>informative censoring.</strong> Direction of the bias? The worst-prognosis patients quietly leave the treatment arm, so the treatment's PFS curve gets prettier. <strong>Wah-wah.</strong></p>
 
-<p>And here's the twist: the mirror-image pattern is <em>also</em> suspicious. When the <strong>control</strong> arm shows excess early censoring, the usual mechanism is disappointment — "I got the sugar pill? I'm out" — and the quitters tend to be the healthier, better-connected patients with options elsewhere. Healthier people draining out of the control arm makes the control curve worse... which <em>also</em> flatters the drug. Toxicity-censoring on the treatment arm, disappointment-censoring on the control arm: <strong>both point the same way.</strong></p>
+<p>And here's the twist: the mirror-image pattern is <em>also</em> suspicious. When the <strong>control</strong> arm shows excess early censoring, the usual mechanism is disappointment ("I got the sugar pill? I'm out"), and the quitters tend to be the healthier, better-connected patients with options elsewhere. Healthier people draining out of the control arm makes the control curve worse... which <em>also</em> flatters the drug. Toxicity-censoring on the treatment arm, disappointment-censoring on the control arm: <strong>both point the same way.</strong></p>
 
-<p>To be fair and precise: the asymmetry <em>proves</em> the censoring mechanism depends on the arm; the "censored = frailer" step is clinical judgment, not arithmetic. So how do you close the gap? With a <strong>bounds (sensitivity) analysis</strong>, which is exactly what Prasad's team did: redraw the curves under the two extreme assumptions — "everyone censored never progresses" versus "everyone censored progresses immediately." If the curves can cross inside those bounds (they could), the trial's conclusion doesn't rest on the data. It rests on an <strong>untestable censoring assumption.</strong> That's not a p-value problem; that's an epistemology problem. <span class="bam">BAM.</span></p>
+<p>To be fair and precise: the asymmetry <em>proves</em> the censoring mechanism depends on the arm; the "censored = frailer" step is clinical judgment, not arithmetic. So how do you close the gap? With a <strong>bounds (sensitivity) analysis</strong>, which is exactly what Prasad's team did: redraw the curves under the two extreme assumptions: "everyone censored never progresses" versus "everyone censored progresses immediately." If the curves can cross inside those bounds (they could), the trial's conclusion doesn't rest on the data. It rests on an <strong>untestable censoring assumption.</strong> That's not a p-value problem; that's an epistemology problem. <span class="bam">BAM.</span></p>
 
-<p>Two bonus detective moves while you're holding the ruler. First: PFS curves fall in <strong>stair-steps at scan intervals</strong> (every 6 weeks, boom) — progression is detected <em>at</em> scans, not <em>when it happens</em>, so the whole curve is binned by the imaging schedule, and changing that schedule changes the estimate. Second, for observational data: if two curves <strong>separate faster than the treatment could biologically act</strong>, you're not looking at an effect — you're looking at selection: the people who chose treatment differ from those who didn't.</p>
+<p>Two bonus detective moves while you're holding the ruler. First: PFS curves fall in <strong>stair-steps at scan intervals</strong> (every 6 weeks, boom), since progression is detected <em>at</em> scans, not <em>when it happens</em>, so the whole curve is binned by the imaging schedule, and changing that schedule changes the estimate. Second, for observational data: if two curves <strong>separate faster than the treatment could biologically act</strong>, you're not looking at an effect, you're looking at selection: the people who chose treatment differ from those who didn't.</p>
 
 <div class="callout c-check">
-  <span class="tag">✓ The detective kit — final edition</span>
-  <p>Count the tick marks per arm; do the at-risk subtraction in the first intervals; ask <em>who</em> could be censored here and <em>why</em>; treat a big <strong>early</strong> asymmetry as a smoking gun (a <em>late</em> imbalance is often benign — patients still on a working drug stay in follow-up); and remember that both toxicity-censoring and disappointment-censoring usually make the drug look better.</p>
+  <span class="tag">✓ The detective kit: final edition</span>
+  <p>Count the tick marks per arm; do the at-risk subtraction in the first intervals; ask <em>who</em> could be censored here and <em>why</em>; treat a big <strong>early</strong> asymmetry as a smoking gun (a <em>late</em> imbalance is often benign, since patients still on a working drug stay in follow-up); and remember that both toxicity-censoring and disappointment-censoring usually make the drug look better.</p>
 </div>
 
 <hr class="rule">
@@ -487,14 +490,19 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
 <h2 class="part" id="summary"><span class="num">Wrap-up</span>In summary…</h2>
 
 <ol class="summary">
-<li><strong>Censoring is something that happens to the camera, not the patient</strong> — partial information with a direction, not a missing row.</li>
+<li><strong>Censoring is something that happens to the camera, not the patient</strong>, but partial information with a direction, not a missing row.</li>
 <li><strong>Kaplan–Meier multiplies</strong> conditional survival fractions at each event time; censoring doesn't drop the curve, it shrinks the next denominator.</li>
-<li><strong>The log-rank test</strong> adds up observed-minus-expected "fair shares" across all event times — a p-value, not an effect size.</li>
+<li><strong>The log-rank test</strong> adds up observed-minus-expected "fair shares" across all event times, giving a p-value, not an effect size.</li>
 <li><strong>The hazard is a speedometer, not a probability</strong>; Nelson–Aalen adds d/n into a cumulative hazard, and S = e<sup>−H</sup> links the two worlds.</li>
-<li><strong>With competing risks, 1 − KM answers a fantasy question</strong>; the CIF with Aalen–Johansen answers the real one — same bricks (cause-specific rates), different buildings, and only AJ's books sum to 1.</li>
-<li><strong>Death is an <em>estimand</em> problem</strong> (which world are you describing?); real censoring is an <em>assumption</em> problem (do the lost resemble the stayers?) — and that assumption threatens every estimator, CIF included.</li>
+<li><strong>With competing risks, 1 − KM answers a fantasy question</strong>; the CIF with Aalen–Johansen answers the real one: same bricks (cause-specific rates), different buildings, and only AJ's books sum to 1.</li>
+<li><strong>Death is an <em>estimand</em> problem</strong> (which world are you describing?); real censoring is an <em>assumption</em> problem (do the lost resemble the stayers?), and that assumption threatens every estimator, CIF included.</li>
 <li><strong>The Number at Risk table is a lie detector</strong>: drop = events + censored, so a ruler and subtraction can expose informative censoring that no p-value will ever confess.</li>
 </ol>
+
+<div class="voicenote">
+  <span class="tag">A note on the voice</span>
+  <p>The style of this piece, the dreaded terminology alerts, the BAMs, StatSquatch, and the habit of walking through one small step at a time, is borrowed with admiration from <strong>Joshua (Josh) Starmer, PhD</strong>, creator of <a href="https://statquest.org" target="_blank" rel="noopener">StatQuest</a>. The statistics here are standard; the joy is his.</p>
+</div>
 
 <footer>
   <div class="fname">Ibrahim Halil Tanboga, MD, PhD</div>
@@ -502,7 +510,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding
   <div>Correspondence: <a href="mailto:haliltanboga@gmail.com">haliltanboga@gmail.com</a></div>
   <div class="cite">
     <b>How to cite</b>
-    Tanboga IH. Survival Analysis, Clearly Explained!!! Censoring, Kaplan–Meier, log-rank, hazards, Nelson–Aalen, competing risks, CIF, Aalen–Johansen — and how to catch a curve lying. 2026. Available at: https://ihtanboga.github.io/survival_analysis
+    Tanboga IH. Survival Analysis, Clearly Explained!!! Censoring, Kaplan–Meier, log-rank, hazards, Nelson–Aalen, competing risks, CIF, Aalen–Johansen, and how to catch a curve lying. 2026. Available at: https://ihtanboga.github.io/survival_analysis
   </div>
 </footer>
 
