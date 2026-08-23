@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approach to Diffuse Multivessel CAD After Surgical Turndown</title>
+<meta name="description" content="A structured, ischemia-guided and imaging-guided pathway for patients with diffuse multivessel coronary artery disease declined for surgical revascularization.">
+<meta name="author" content="Ibrahim Halil Tanboga, MD, PhD">
+<meta property="og:title" content="Approach to Diffuse Multivessel CAD After Surgical Turndown">
+<meta property="og:description" content="Diffuse multivessel CAD after surgical turndown does not necessarily mean no-option CAD.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AB%80%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================ TOKENS ============================ */
+:root{
+  --bg:#f4f6fa;
+  --bg-grad-1:#e8edf7;
+  --bg-grad-2:#f7f5f2;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --surface-3:#eef2f9;
+  --ink:#0e1729;
+  --ink-2:#26334b;
+  --muted:#5b6880;
+  --faint:#8a95a9;
+  --line:#e0e6f0;
+  --line-strong:#cbd5e6;
+  --brand:#0b5fc7;
+  --brand-2:#1287c9;
+  --teal:#0d9488;
+  --amber:#c2760a;
+  --rose:#be1e4d;
+  --violet:#6d4aff;
+  --shadow-sm:0 1px 2px rgba(14,23,41,.06),0 2px 6px rgba(14,23,41,.05);
+  --shadow-md:0 2px 4px rgba(14,23,41,.05),0 12px 30px -12px rgba(14,23,41,.18);
+  --shadow-lg:0 30px 60px -25px rgba(11,95,199,.28),0 8px 20px -12px rgba(14,23,41,.2);
+  --radius:18px;
+  --radius-sm:12px;
+  --maxw:1120px;
+}
+html[data-theme="dark"]{
+  --bg:#080b12;
+  --bg-grad-1:#0d1523;
+  --bg-grad-2:#131019;
+  --surface:#111826;
+  --surface-2:#0e1522;
+  --surface-3:#18202f;
+  --ink:#e9eefa;
+  --ink-2:#c6d0e3;
+  --muted:#98a4bb;
+  --faint:#6d7994;
+  --line:#1e2939;
+  --line-strong:#2b3a52;
+  --brand:#5aa4ff;
+  --brand-2:#48c6f0;
+  --teal:#2dd4bf;
+  --amber:#f0b03e;
+  --rose:#ff6b95;
+  --violet:#a48bff;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow-md:0 2px 4px rgba(0,0,0,.4),0 14px 34px -14px rgba(0,0,0,.75);
+  --shadow-lg:0 30px 60px -25px rgba(0,0,0,.85),0 8px 20px -12px rgba(0,0,0,.6);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  background-image:
+    radial-gradient(1200px 600px at 12% -8%, var(--bg-grad-1) 0%, transparent 60%),
+    radial-gradient(900px 500px at 92% 4%, var(--bg-grad-2) 0%, transparent 55%);
+  background-attachment:fixed;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.18;margin:0;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--brand);text-decoration:none}
+
+/* ============================ CHROME ============================ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:90;
+  background:linear-gradient(90deg,var(--brand),var(--brand-2),var(--teal));
+  box-shadow:0 0 14px rgba(18,135,201,.6);transition:width .12s linear}
+.topbar{position:sticky;top:0;z-index:80;backdrop-filter:blur(14px) saturate(160%);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:var(--maxw);margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;letter-spacing:-.01em}
+.mark .glyph{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--brand),var(--brand-2));color:#fff;box-shadow:var(--shadow-sm)}
+.mark small{display:block;font-weight:500;font-size:11px;color:var(--faint);letter-spacing:.02em}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--ink-2);border-radius:10px;padding:7px 12px;font-size:12.5px;
+  font-weight:600;cursor:pointer;font-family:inherit;transition:.18s ease}
+.btn:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn svg{width:15px;height:15px}
+
+/* ============================ LAYOUT ============================ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.shell{display:grid;grid-template-columns:196px minmax(0,1fr);gap:44px;align-items:start;
+  max-width:var(--maxw);margin:0 auto;padding:0 24px 90px}
+
+/* rail */
+.rail{position:sticky;top:88px;padding-top:6px}
+.rail-title{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:14px;padding-left:26px}
+.rail a{display:flex;gap:11px;align-items:flex-start;padding:6px 0;color:var(--muted);
+  font-size:12.5px;font-weight:500;line-height:1.35;transition:.18s ease}
+.rail a .dot{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid var(--line-strong);
+  background:var(--surface);margin-top:2px;position:relative;transition:.2s ease}
+.rail a .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:transparent;transition:.2s}
+.rail a:hover{color:var(--ink)}
+.rail a:hover .dot{border-color:var(--brand)}
+.rail a.on{color:var(--brand);font-weight:700}
+.rail a.on .dot{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 15%,transparent)}
+.rail a.on .dot::after{background:var(--brand)}
+.rail nav{position:relative}
+.rail nav::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;
+  background:linear-gradient(180deg,transparent,var(--line-strong) 12%,var(--line-strong) 88%,transparent);z-index:-1}
+
+/* ============================ HERO ============================ */
+.hero{padding:64px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--brand);
+  background:color-mix(in srgb,var(--brand) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--brand) 24%,transparent);
+  padding:6px 13px;border-radius:999px;margin-bottom:22px}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand);
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 60%,transparent);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}
+  70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+h1.title{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:clamp(2.1rem,5.4vw,3.9rem);
+  letter-spacing:-.028em;line-height:1.06;max-width:17ch}
+h1.title em{font-style:italic;color:var(--brand)}
+.lede{margin-top:20px;font-size:clamp(1rem,1.6vw,1.14rem);color:var(--muted);max-width:62ch;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--line);padding:7px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--brand);font-style:normal}
+.chip:nth-child(2) i{background:var(--teal)}
+.chip:nth-child(3) i{background:var(--amber)}
+
+/* ============================ STEP CARDS ============================ */
+.flow{position:relative}
+.node{position:relative;margin:0 0 14px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.3,1),transform .6s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-md);overflow:hidden;position:relative}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--brand),var(--brand-2));opacity:.9}
+.card.teal::before{background:linear-gradient(180deg,var(--teal),#22c1a6)}
+.card.amber::before{background:linear-gradient(180deg,var(--amber),#e0a437)}
+.card.violet::before{background:linear-gradient(180deg,var(--violet),#8f7bff)}
+.card.rose::before{background:linear-gradient(180deg,var(--rose),#e05d84)}
+.card-head{display:flex;gap:16px;align-items:flex-start;padding:24px 28px 18px}
+.num{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  font-weight:800;font-size:16px;color:#fff;letter-spacing:-.02em;
+  background:linear-gradient(140deg,var(--brand),var(--brand-2));box-shadow:0 8px 18px -8px color-mix(in srgb,var(--brand) 75%,transparent)}
+.card.teal .num{background:linear-gradient(140deg,var(--teal),#22c1a6);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--teal) 75%,transparent)}
+.card.amber .num{background:linear-gradient(140deg,var(--amber),#e0a437);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--amber) 75%,transparent)}
+.card.violet .num{background:linear-gradient(140deg,var(--violet),#8f7bff);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--violet) 75%,transparent)}
+.card.rose .num{background:linear-gradient(140deg,var(--rose),#e05d84);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--rose) 75%,transparent)}
+.num svg{width:21px;height:21px}
+.card-head h3{font-size:clamp(1.02rem,2vw,1.24rem);font-weight:700;letter-spacing:-.02em}
+.card-head .kicker{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:5px}
+.card-body{padding:0 28px 26px}
+
+/* bullet lists */
+ul.pts{list-style:none;margin:0;padding:0;display:grid;gap:9px;
+  grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
+ul.pts li{position:relative;padding:9px 12px 9px 32px;font-size:13.9px;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;line-height:1.45;transition:.18s}
+ul.pts li:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line));transform:translateX(2px)}
+ul.pts li::before{content:"";position:absolute;left:13px;top:16px;width:7px;height:7px;border-radius:2px;
+  background:var(--brand);transform:rotate(45deg)}
+.card.teal ul.pts li::before{background:var(--teal)}
+.card.amber ul.pts li::before{background:var(--amber)}
+.card.violet ul.pts li::before{background:var(--violet)}
+.card.rose ul.pts li::before{background:var(--rose)}
+
+/* connector */
+.link{display:flex;flex-direction:column;align-items:center;gap:0;padding:0;margin:-2px 0 12px}
+.link .stem{width:2px;height:26px;background:linear-gradient(180deg,var(--line-strong),color-mix(in srgb,var(--brand) 55%,transparent))}
+.link .head{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:-1px;
+  background:var(--surface);border:1.5px solid color-mix(in srgb,var(--brand) 45%,var(--line-strong));color:var(--brand)}
+.link .head svg{width:13px;height:13px}
+
+/* entry banner */
+.entry{border-radius:var(--radius);padding:30px 32px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0a2f6b 0%,#0b5fc7 48%,#1287c9 100%);
+  box-shadow:var(--shadow-lg)}
+html[data-theme="dark"] .entry{background:linear-gradient(135deg,#08203f 0%,#0e3f80 48%,#0a5f88 100%)}
+.entry::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%)}
+.entry .lbl{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.entry h2{font-size:clamp(1.4rem,3.2vw,2rem);margin:8px 0 16px;font-weight:700}
+.entry .tags{display:flex;flex-wrap:wrap;gap:9px;position:relative;z-index:1}
+.entry .tags span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.26);
+  padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px)}
+
+/* heart team */
+.ht{border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--rose) 30%,var(--line));
+  background:
+    linear-gradient(180deg,color-mix(in srgb,var(--rose) 7%,var(--surface)),var(--surface));
+  box-shadow:var(--shadow-md);padding:26px 28px;position:relative;overflow:hidden}
+.ht-head{display:flex;align-items:center;gap:13px;margin-bottom:6px}
+.ht-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--rose),#e0658a);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--rose) 70%,transparent)}
+.ht-icon svg{width:21px;height:21px}
+.ht h3{font-size:1.18rem;font-weight:700}
+.ht .q{font-family:"Newsreader",Georgia,serif;font-size:1.16rem;font-style:italic;color:var(--ink);
+  margin:14px 0 16px;padding-left:16px;border-left:3px solid color-mix(in srgb,var(--rose) 55%,transparent)}
+.ht .decision{margin-top:18px;padding:15px 18px;border-radius:12px;text-align:center;
+  background:color-mix(in srgb,var(--brand) 8%,var(--surface-2));
+  border:1px dashed color-mix(in srgb,var(--brand) 42%,transparent);
+  font-weight:700;font-size:14.5px;color:var(--brand)}
+
+/* modality tiles */
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.mod{border:1px solid var(--line);background:var(--surface-2);border-radius:13px;padding:16px 14px;text-align:center;
+  transition:.2s ease;position:relative;overflow:hidden}
+.mod:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}
+.mod .ic{width:36px;height:36px;margin:0 auto 9px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal)}
+.mod .ic svg{width:19px;height:19px}
+.mod b{display:block;font-size:14px;letter-spacing:-.01em}
+.mod span{font-size:11.5px;color:var(--faint);display:block;margin-top:3px;line-height:1.35}
+.converge{display:flex;justify-content:center;gap:64px;color:color-mix(in srgb,var(--teal) 70%,transparent);margin:-4px 0 6px}
+.converge svg{width:14px;height:14px}
+.result-band{border-radius:13px;padding:16px 18px;text-align:center;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--teal) 12%,var(--surface-2)),color-mix(in srgb,var(--brand) 9%,var(--surface-2)));
+  border:1px solid color-mix(in srgb,var(--teal) 28%,var(--line))}
+.result-band b{font-size:13.5px;letter-spacing:.03em;color:var(--ink)}
+.result-band .plus{color:var(--teal);margin:0 6px;font-weight:800}
+.note{margin-top:12px;font-size:13.2px;color:var(--muted);display:flex;gap:9px;align-items:flex-start;
+  padding:11px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.note b{color:var(--ink-2)}
+
+/* prep chain */
+.chain{display:grid;gap:0;margin-bottom:16px}
+.chain-item{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--line);
+  background:var(--surface-2);border-radius:12px;transition:.2s}
+.chain-item:hover{border-color:color-mix(in srgb,var(--amber) 48%,var(--line));transform:translateX(3px)}
+.chain-item .st{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;
+  font-weight:800;color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.chain-item b{font-size:14.2px;font-weight:650}
+.chain-arrow{display:flex;justify-content:center;padding:5px 0;color:color-mix(in srgb,var(--amber) 65%,transparent)}
+.chain-arrow svg{width:14px;height:14px}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:12px}
+.subgrid div{font-size:13.2px;color:var(--ink-2);padding:10px 13px;border-radius:10px;
+  background:color-mix(in srgb,var(--amber) 7%,var(--surface-2));
+  border:1px solid color-mix(in srgb,var(--amber) 22%,var(--line))}
+.goal{margin-top:16px;padding:14px 18px;border-radius:12px;font-size:13.8px;font-weight:600;color:var(--ink);
+  background:color-mix(in srgb,var(--amber) 9%,var(--surface-2));
+  border:1px solid color-mix(in srgb,var(--amber) 32%,var(--line))}
+.goal em{font-style:normal;color:var(--amber);font-weight:800;margin-right:6px}
+
+/* DCB vs DES */
+.banner-quote{text-align:center;font-family:"Newsreader",Georgia,serif;font-style:italic;
+  font-size:clamp(1.15rem,2.6vw,1.55rem);color:var(--ink);margin:2px 0 22px;letter-spacing:-.01em}
+.banner-quote span{background:linear-gradient(180deg,transparent 62%,color-mix(in srgb,var(--violet) 26%,transparent) 62%);padding:0 4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{border-radius:15px;border:1px solid var(--line);background:var(--surface-2);overflow:hidden;transition:.22s ease}
+.opt:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.opt-h{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.opt.dcb .opt-h{background:linear-gradient(120deg,var(--teal),#25c0a8)}
+.opt.des .opt-h{background:linear-gradient(120deg,var(--brand),var(--brand-2))}
+.opt-h b{font-size:1.02rem;letter-spacing:.02em;font-weight:800}
+.opt-h small{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;opacity:.9;font-weight:600}
+.opt ul{list-style:none;margin:0;padding:14px 18px 18px;display:grid;gap:8px}
+.opt li{font-size:13.4px;color:var(--ink-2);padding-left:20px;position:relative;line-height:1.45}
+.opt li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:2px;border-radius:2px;background:var(--teal)}
+.opt.des li::before{background:var(--brand)}
+.hybrid{margin-top:16px;padding:17px;border-radius:13px;text-align:center;font-weight:800;font-size:14.6px;
+  letter-spacing:.03em;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(100deg,var(--teal),var(--brand-2) 52%,var(--brand));
+  box-shadow:0 14px 30px -18px color-mix(in srgb,var(--brand) 85%,transparent)}
+.hybrid small{display:block;font-weight:500;font-size:12px;opacity:.9;letter-spacing:0;margin-top:4px}
+
+/* core message */
+.core{margin-top:56px;border-radius:24px;padding:clamp(30px,5vw,52px);position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+.core::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(700px 320px at 88% -12%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 62%),
+             radial-gradient(560px 280px at -8% 108%,color-mix(in srgb,var(--teal) 12%,transparent),transparent 60%)}
+.core .lbl{position:relative;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
+.core h2{position:relative;font-family:"Newsreader",Georgia,serif;font-weight:500;
+  font-size:clamp(1.35rem,3.3vw,2.05rem);margin:14px 0 24px;letter-spacing:-.025em;line-height:1.24;max-width:26ch}
+.core h2 strong{font-weight:600;color:var(--brand);font-style:italic}
+.core p{position:relative;font-size:15.2px;color:var(--ink-2);max-width:74ch;margin-bottom:16px;line-height:1.72}
+.core p strong{color:var(--ink);font-weight:650}
+.core .divider{position:relative;height:1px;background:var(--line);margin:26px 0}
+.core .final{position:relative;padding:20px 24px;border-radius:14px;font-size:14.8px;line-height:1.65;
+  background:color-mix(in srgb,var(--brand) 6%,var(--surface-2));
+  border:1px solid color-mix(in srgb,var(--brand) 22%,var(--line));color:var(--ink-2)}
+.core .final strong{color:var(--brand);font-weight:700}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 0 60px;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.foot{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:18px;
+  justify-content:space-between;align-items:flex-start;font-size:12.8px;color:var(--muted)}
+.foot b{color:var(--ink);font-size:13.4px;display:block;font-weight:650}
+.foot .aff{margin-top:3px;line-height:1.55}
+.foot .dis{max-width:44ch;font-size:12.2px;color:var(--faint);line-height:1.55}
+
+/* ============================ RESPONSIVE ============================ */
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr;gap:0;padding-bottom:60px}
+  .rail{display:none}
+}
+@media (max-width:660px){
+  .wrap,.shell,.topbar-in,.foot{padding-left:16px;padding-right:16px}
+  .hero{padding:42px 0 30px}
+  .card-head{padding:20px 18px 14px;gap:12px}
+  .card-body{padding:0 18px 20px}
+  .mods{grid-template-columns:1fr}
+  .converge{display:none}
+  .duo{grid-template-columns:1fr}
+  .entry{padding:24px 20px}
+  .ht{padding:20px}
+  .num{width:36px;height:36px;border-radius:11px;font-size:14px}
+  .btn .lbl-t{display:none}
+}
+
+/* ============================ PRINT ============================ */
+@media print{
+  html[data-theme]{--bg:#fff;--surface:#fff;--surface-2:#fff;--ink:#000;--ink-2:#1a1a1a;--muted:#333;--line:#bbb}
+  body{background:#fff}
+  .topbar,#progress,.rail,.btn{display:none!important}
+  .shell{grid-template-columns:1fr;padding:0}
+  .card,.ht,.core,.entry{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .entry,.hybrid,.opt-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .reveal{opacity:1!important;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="mark">
+      <span class="glyph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 3 10 2.5-6 1.5 3h5"/></svg>
+      </span>
+      <span>Complex CAD Pathway<small>Diffuse multivessel disease after surgical turndown</small></span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="themeBtn" aria-label="Toggle colour theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span class="lbl-t">Theme</span>
+    </button>
+    <button class="btn" onclick="window.print()" aria-label="Print or save as PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+      <span class="lbl-t">Print</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <span class="eyebrow">Interventional Cardiology Pathway</span>
+    <h1 class="title">Approach to Diffuse Multivessel CAD After <em>Surgical Turndown</em></h1>
+    <p class="lede">Being declined for coronary artery bypass grafting is not the end of the revascularization conversation. This is a structured, step by step pathway built on careful clinical assessment, high quality ischemia and viability imaging, liberal intravascular imaging, meticulous lesion preparation, and individualized DCB / DES treatment.</p>
+    <div class="chips">
+      <span class="chip"><i></i>Diffuse CAD</span>
+      <span class="chip"><i></i>Multivessel Disease</span>
+      <span class="chip"><i></i>Surgical Turndown</span>
+    </div>
+  </section>
+</div>
+
+<div class="shell">
+  <!-- =================== RAIL =================== -->
+  <aside class="rail" aria-label="Pathway navigation">
+    <div class="rail-title">Pathway</div>
+    <nav id="rail">
+      <a href="#entry"><span class="dot"></span>Complex CAD</a>
+      <a href="#s1"><span class="dot"></span>1 &middot; Clinical assessment</a>
+      <a href="#s2"><span class="dot"></span>2 &middot; Non-invasive imaging</a>
+      <a href="#heart"><span class="dot"></span>Heart Team</a>
+      <a href="#s3"><span class="dot"></span>3 &middot; Cath lab</a>
+      <a href="#s4"><span class="dot"></span>4 &middot; Lesion preparation</a>
+      <a href="#s5"><span class="dot"></span>5 &middot; Definitive treatment</a>
+      <a href="#s6"><span class="dot"></span>6 &middot; PCI optimization</a>
+      <a href="#s7"><span class="dot"></span>7 &middot; Reassessment</a>
+      <a href="#reheart"><span class="dot"></span>Re-Heart Team review</a>
+      <a href="#core"><span class="dot"></span>Core message</a>
+    </nav>
+  </aside>
+
+  <!-- =================== FLOW =================== -->
+  <main class="flow">
+
+    <!-- ENTRY -->
+    <section class="node reveal" id="entry">
+      <div class="entry">
+        <div class="lbl">Starting point</div>
+        <h2>Complex Coronary Artery Disease</h2>
+        <div class="tags">
+          <span>Diffuse CAD</span><span>Multivessel Disease</span><span>Surgical Turndown</span>
+        </div>
+      </div>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 1 -->
+    <section class="node reveal" id="s1">
+      <article class="card">
+        <div class="card-head">
+          <div class="num">1</div>
+          <div>
+            <div class="kicker">Step One</div>
+            <h3>Clinical Assessment</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="pts">
+            <li>Detailed clinical history</li>
+            <li>Symptom and angina burden</li>
+            <li>Symptoms despite guideline-directed therapy</li>
+            <li>LV function</li>
+            <li>Frailty, renal function, bleeding risk</li>
+            <li>Previous PCI or CABG</li>
+            <li>Comorbidities and overall procedural risk</li>
+            <li>Patient goals and quality of life</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 2 -->
+    <section class="node reveal" id="s2">
+      <article class="card teal">
+        <div class="card-head">
+          <div class="num">2</div>
+          <div>
+            <div class="kicker">Step Two</div>
+            <h3>High-Quality Non-Invasive Assessment</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="mods">
+            <div class="mod">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+              <b>SPECT / MPI</b><span>Perfusion imaging</span>
+            </div>
+            <div class="mod">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2-6 3.2 12 2.6-8 1.7 4H21"/></svg></div>
+              <b>DSE</b><span>Dobutamine stress echo</span>
+            </div>
+            <div class="mod">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.7-9.3-9.6A5.4 5.4 0 0 1 12 6.6a5.4 5.4 0 0 1 9.3 4.8C19.5 16.3 12 21 12 21z"/></svg></div>
+              <b>PET</b><span>Absolute perfusion</span>
+            </div>
+          </div>
+          <div class="converge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </div>
+          <div class="result-band">
+            <b>ISCHEMIA<span class="plus">+</span>VIABILITY<span class="plus">+</span>TERRITORY<span class="plus">+</span>ISCHEMIC BURDEN</b>
+          </div>
+          <div class="note">
+            <span>&#9679;</span>
+            <span><b>PET</b> adds myocardial blood flow (MBF) and myocardial flow reserve (MFR), quantifying the diffuse ischemic burden that focal imaging can underestimate.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- HEART TEAM -->
+    <section class="node reveal" id="heart">
+      <div class="ht">
+        <div class="ht-head">
+          <div class="ht-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Heart Team</h3>
+        </div>
+        <p class="q">Why was CABG declined?</p>
+        <ul class="pts">
+          <li>High surgical risk</li>
+          <li>Comorbidities and frailty</li>
+          <li>Poor distal targets</li>
+          <li>Diffuse coronary disease</li>
+          <li>Technical and anatomical considerations</li>
+        </ul>
+        <div class="decision">Is meaningful PCI revascularization feasible?</div>
+      </div>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 3 -->
+    <section class="node reveal" id="s3">
+      <article class="card">
+        <div class="card-head">
+          <div class="num">3</div>
+          <div>
+            <div class="kicker">Step Three</div>
+            <h3>Cath Lab: Experienced Interventional Team</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="pts">
+            <li>Reassess coronary anatomy</li>
+            <li>Identify ischemia-producing target vessels</li>
+            <li>Physiology when appropriate: FFR / iFR</li>
+            <li>Liberal use of IVUS / OCT</li>
+            <li>Define vessel size, plaque burden and calcium</li>
+            <li>Plan a vessel-by-vessel revascularization strategy</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 4 -->
+    <section class="node reveal" id="s4">
+      <article class="card amber">
+        <div class="card-head">
+          <div class="num">4</div>
+          <div>
+            <div class="kicker">Step Four</div>
+            <h3>Meticulous Lesion Preparation</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chain">
+            <div class="chain-item"><span class="st">1</span><b>NC balloon</b></div>
+            <div class="chain-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+            <div class="chain-item"><span class="st">2</span><b>Scoring / cutting balloon</b></div>
+            <div class="chain-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+            <div class="chain-item"><span class="st">3</span><b>Calcium modification if required</b></div>
+          </div>
+          <div class="subgrid">
+            <div>Intravascular lithotripsy</div>
+            <div>Rotational / orbital atherectomy</div>
+            <div>Other plaque-modification techniques</div>
+          </div>
+          <div class="goal"><em>Goal &rarr;</em>optimal lesion preparation before definitive treatment</div>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 5 -->
+    <section class="node reveal" id="s5">
+      <article class="card violet">
+        <div class="card-head">
+          <div class="num">5</div>
+          <div>
+            <div class="kicker">Step Five</div>
+            <h3>Definitive Coronary Treatment</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="banner-quote">&ldquo;<span>Leave less metal when possible</span>&rdquo;</p>
+          <div class="duo">
+            <div class="opt dcb">
+              <div class="opt-h"><b>DCB</b><small>Drug-coated balloon</small></div>
+              <ul>
+                <li>Diffuse disease</li>
+                <li>Small vessels</li>
+                <li>Long diseased segments</li>
+                <li>In-stent restenosis</li>
+                <li>Metal minimization</li>
+              </ul>
+            </div>
+            <div class="opt des">
+              <div class="opt-h"><b>DES</b><small>Drug-eluting stent</small></div>
+              <ul>
+                <li>Need for scaffolding</li>
+                <li>Significant recoil</li>
+                <li>Flow-limiting dissection</li>
+                <li>Suboptimal result after preparation</li>
+              </ul>
+            </div>
+          </div>
+          <div class="hybrid">DCB + DES = BLENDED / HYBRID PCI
+            <small>Vessel-specific and segment-specific treatment within the same coronary tree</small>
+          </div>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 6 -->
+    <section class="node reveal" id="s6">
+      <article class="card">
+        <div class="card-head">
+          <div class="num">6</div>
+          <div>
+            <div class="kicker">Step Six</div>
+            <h3>PCI Optimization</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="pts">
+            <li>Final IVUS / OCT assessment</li>
+            <li>Stent expansion and apposition</li>
+            <li>Residual dissection</li>
+            <li>Residual disease</li>
+            <li>Final coronary flow</li>
+            <li>NC post-dilatation when required</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- STEP 7 -->
+    <section class="node reveal" id="s7">
+      <article class="card teal">
+        <div class="card-head">
+          <div class="num">7</div>
+          <div>
+            <div class="kicker">Step Seven</div>
+            <h3>Staged / Functional Reassessment</h3>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="pts">
+            <li>Guideline-directed medical therapy</li>
+            <li>Aggressive risk-factor modification</li>
+            <li>Reassess symptoms</li>
+            <li>Reassess LV function</li>
+            <li>Reassess residual ischemia when appropriate</li>
+            <li>Complete staged revascularization if beneficial</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+    <div class="link"><div class="stem"></div><div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>
+
+    <!-- RE-HEART TEAM -->
+    <section class="node reveal" id="reheart">
+      <div class="ht">
+        <div class="ht-head">
+          <div class="ht-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg></div>
+          <h3>Re-Heart Team Review</h3>
+        </div>
+        <p class="q">Can successful PCI and clinical stabilization convert an initial surgical turndown into a patient who may again be considered for CABG?</p>
+      </div>
+    </section>
+
+    <!-- CORE MESSAGE -->
+    <section class="core reveal" id="core">
+      <div class="lbl">Core message</div>
+      <h2>Diffuse multivessel CAD after surgical turndown does not necessarily mean <strong>&ldquo;no-option&rdquo; CAD.</strong></h2>
+      <p>A structured pathway based on <strong>careful clinical assessment, high-quality non-invasive ischemia and viability imaging, experienced interventional assessment, liberal intravascular imaging, meticulous lesion preparation, and individualized DCB / DES treatment</strong> may allow meaningful revascularization in many patients with diffuse multivessel disease.</p>
+      <p>The objective is not simply to implant stents throughout a diffusely diseased coronary tree, but to achieve <strong>ischemia-guided, imaging-guided and vessel-specific revascularization while minimizing unnecessary metal implantation.</strong></p>
+      <div class="divider"></div>
+      <div class="final">In selected patients, successful PCI may improve symptoms, myocardial perfusion, LV function and clinical status sufficiently to permit <strong>reassessment by the Heart Team and, potentially, reconsideration for surgical revascularization.</strong></div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="foot">
+    <div>
+      <b>Ibrahim Halil Tanboga, MD, PhD</b>
+      <div class="aff">Departments of Biostatistics and Cardiology<br>Atlas University, Istanbul</div>
+    </div>
+    <div class="dis">Educational overview of a decision pathway. It does not replace individual clinical judgement, institutional protocols or current practice guidelines.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* theme */
+  var root=document.documentElement,btn=document.getElementById('themeBtn'),ic=document.getElementById('themeIcon');
+  var sunPath='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var moonPath='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  function apply(t){root.setAttribute('data-theme',t);ic.innerHTML=(t==='dark'?sunPath:moonPath);
+    try{localStorage.setItem('dcad-theme',t)}catch(e){}}
+  var saved=null;try{saved=localStorage.getItem('dcad-theme')}catch(e){}
+  apply(saved||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  btn.addEventListener('click',function(){apply(root.getAttribute('data-theme')==='dark'?'light':'dark')});
+
+  /* scroll progress */
+  var bar=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(h>0?(window.scrollY/h)*100:0)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* reveal (scroll-driven, rAF throttled) */
+  var nodes=[].slice.call(document.querySelectorAll('.reveal'));
+  var ticking=false;
+  function reveal(){
+    ticking=false;
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    for(var k=nodes.length-1;k>=0;k--){
+      var r=nodes[k].getBoundingClientRect();
+      if(r.top < vh*0.92 && r.bottom > 0){nodes[k].classList.add('in');nodes.splice(k,1)}
+    }
+  }
+  function queueReveal(){if(!ticking){ticking=true;requestAnimationFrame(reveal)}}
+  window.addEventListener('scroll',queueReveal,{passive:true});
+  window.addEventListener('resize',queueReveal);
+  reveal();
+  setTimeout(reveal,120);
+  window.addEventListener('load',reveal);
+
+  /* rail active state (scroll-driven) */
+  var links=[].slice.call(document.querySelectorAll('#rail a'));
+  var targets=links.map(function(a){
+    return {a:a,el:document.querySelector(a.getAttribute('href'))}
+  }).filter(function(t){return t.el});
+  var current=null;
+  function spy(){
+    var mark=(window.innerHeight||600)*0.34,best=targets[0];
+    for(var k=0;k<targets.length;k++){
+      if(targets[k].el.getBoundingClientRect().top<=mark)best=targets[k];
+    }
+    if(best&&best.a!==current){
+      if(current)current.classList.remove('on');
+      best.a.classList.add('on');current=best.a;
+    }
+  }
+  var spyTick=false;
+  window.addEventListener('scroll',function(){
+    if(!spyTick){spyTick=true;requestAnimationFrame(function(){spyTick=false;spy()})}
+  },{passive:true});
+  window.addEventListener('resize',spy);
+  spy();
+})();
+</script>
+</body>
+</html>
