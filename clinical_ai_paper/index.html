@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Read a Clinical AI Paper, Clearly Explained!!!</title>
+<meta name="description" content="The evidence ladder, leakage, calibration, net benefit, fairness, LLM traps, and the full toolbox. A clinician's field guide by Ibrahim Halil Tanboga, MD, PhD.">
+<meta name="author" content="Ibrahim Halil Tanboga, MD, PhD">
+<meta property="og:title" content="How to Read a Clinical AI Paper, Clearly Explained!!!">
+<meta property="og:description" content="The evidence ladder, leakage, calibration, net benefit, fairness, LLM traps, and the full toolbox.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+<style>
+:root{
+  --bg:#faf8f4; --surface:#ffffff; --surface-2:#f4f1ea;
+  --text:#1b1d21; --muted:#5d636d; --faint:#8a9099;
+  --accent:#1a7ab8; --accent-soft:#e8f2f9;
+  --warn:#d9670e; --warn-soft:#fdf0e4;
+  --good:#1a7f5a; --good-soft:#e6f4ee;
+  --danger:#b3261e; --danger-soft:#fbeceb;
+  --border:#e4dfd5; --border-strong:#d2cabb;
+  --shadow:0 1px 2px rgba(20,20,20,.05),0 8px 26px rgba(20,20,20,.06);
+  --serif:"Source Serif 4",Charter,Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:760px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216; --surface:#171b21; --surface-2:#1d222a;
+    --text:#e9ebee; --muted:#a3abb6; --faint:#7b838f;
+    --accent:#5cb2e6; --accent-soft:#12232e;
+    --warn:#f0954a; --warn-soft:#2a1d12;
+    --good:#59c69b; --good-soft:#11261f;
+    --danger:#f08b84; --danger-soft:#2b1615;
+    --border:#262c35; --border-strong:#39414c;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#171b21; --surface-2:#1d222a;
+  --text:#e9ebee; --muted:#a3abb6; --faint:#7b838f;
+  --accent:#5cb2e6; --accent-soft:#12232e;
+  --warn:#f0954a; --warn-soft:#2a1d12;
+  --good:#59c69b; --good-soft:#11261f;
+  --danger:#f08b84; --danger-soft:#2b1615;
+  --border:#262c35; --border-strong:#39414c;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:70px}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--serif); font-size:19px; line-height:1.72;
+  font-feature-settings:"liga" 1,"kern" 1;
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:60;transition:width .1s linear}
+.topbar{
+  position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-in{max-width:calc(var(--maxw) + 220px);margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:14px}
+.brand{font-family:var(--sans);font-weight:700;font-size:14px;letter-spacing:-.01em;color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{color:var(--accent)}
+.topbar nav{margin-left:auto;display:flex;gap:4px;font-family:var(--sans);font-size:12.5px}
+.topbar nav a{color:var(--muted);text-decoration:none;padding:5px 9px;border-radius:7px;white-space:nowrap}
+.topbar nav a:hover{color:var(--text);background:var(--surface-2)}
+.tbtn{font-family:var(--sans);font-size:13px;line-height:1;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);
+  border-radius:8px;padding:7px 9px;cursor:pointer}
+.tbtn:hover{color:var(--text)}
+@media (max-width:980px){.topbar nav{display:none}}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px 90px}
+header.hero{padding:64px 0 30px;border-bottom:1px solid var(--border);margin-bottom:38px}
+.kicker{font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+h1{font-family:var(--sans);font-size:clamp(32px,6vw,50px);line-height:1.06;font-weight:800;letter-spacing:-.035em;margin:0 0 16px}
+.subtitle{font-size:clamp(18px,2.4vw,21px);line-height:1.5;color:var(--muted);font-style:italic;margin:0 0 30px;max-width:34em}
+.byline{font-family:var(--sans);font-size:14.5px;line-height:1.6;border-left:3px solid var(--accent);padding:2px 0 2px 16px}
+.byline .name{font-weight:700;font-size:16px;letter-spacing:-.01em}
+.byline .affil{color:var(--muted);margin-top:3px}
+.byline .mail{margin-top:6px;font-size:13.5px;color:var(--muted)}
+.byline .mail a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.byline .mail a:hover{border-bottom-color:var(--accent)}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin:0 0 44px;box-shadow:var(--shadow)}
+.toc h2{font-family:var(--sans);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 12px;font-weight:700}
+.toc ol{margin:0;padding:0;list-style:none;counter-reset:toc -1;font-family:var(--sans);font-size:14.5px}
+.toc li{counter-increment:toc;margin:0;border-top:1px solid var(--border)}
+.toc li:first-child{border-top:none}
+.toc a{display:flex;gap:12px;align-items:baseline;padding:9px 2px;color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.toc a::before{content:counter(toc);font-size:11.5px;font-weight:700;color:var(--accent);min-width:16px;font-variant-numeric:tabular-nums}
+.toc li.nonum a::before{content:"·"}
+.toc .t-sub{color:var(--muted);font-size:13px}
+h2.part{font-family:var(--sans);font-size:clamp(25px,3.6vw,32px);line-height:1.18;font-weight:800;letter-spacing:-.03em;margin:64px 0 8px;scroll-margin-top:74px}
+h2.part .num{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:9px}
+h3{font-family:var(--sans);font-size:19px;font-weight:700;letter-spacing:-.02em;margin:42px 0 10px}
+p{margin:0 0 20px}
+strong{font-weight:700}
+em{font-style:italic}
+hr.rule{border:none;border-top:1px solid var(--border);margin:56px 0}
+.lead{font-size:21px;line-height:1.62;color:var(--text)}
+.lead-2{color:var(--muted)}
+.song{font-family:var(--sans);font-size:15px;line-height:1.7;color:var(--muted);font-style:italic;border-left:3px solid var(--warn);padding:4px 0 4px 16px;margin:0 0 26px}
+figure{margin:34px 0}
+.figbox{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow);overflow:hidden}
+.figbox img{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--muted);margin-top:11px;padding-left:2px}
+figcaption b{color:var(--text);font-weight:700;letter-spacing:.02em}
+.callout{border-radius:12px;padding:16px 18px;margin:26px 0;font-size:17.5px;line-height:1.62}
+.callout p:last-child{margin-bottom:0}
+.callout .tag{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.c-term{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.c-term .tag{color:var(--warn)}
+.c-note{background:var(--surface-2);border-left:3px solid var(--border-strong);font-size:16.5px;color:var(--muted)}
+.c-note .tag{color:var(--faint)}
+.c-note strong{color:var(--text)}
+.c-key{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.c-key .tag{color:var(--accent)}
+.c-trap{background:var(--danger-soft);border-left:3px solid var(--danger)}
+.c-trap .tag{color:var(--danger)}
+.c-check{background:var(--good-soft);border-left:3px solid var(--good)}
+.c-check .tag{color:var(--good)}
+.formula{margin:30px 0;padding:20px 22px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;
+  font-family:var(--sans);font-size:17px;font-weight:600;line-height:1.5;text-align:center;letter-spacing:-.01em;box-shadow:var(--shadow)}
+.formula .lbl{display:block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;font-weight:700}
+.bam{font-family:var(--sans);font-weight:800;letter-spacing:-.01em;color:var(--warn)}
+.aside{background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:12px;padding:16px 18px;margin:26px 0;font-size:17.5px}
+.aside .who{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:6px}
+.aside p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:30px 0;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14.5px;min-width:520px}
+th,td{padding:11px 15px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+td.rung{font-weight:800;color:var(--accent);font-size:16px;text-align:center;width:52px}
+td strong{color:var(--accent)}
+.summary{counter-reset:s;list-style:none;margin:26px 0 0;padding:0}
+.summary li{counter-increment:s;position:relative;padding:0 0 0 46px;margin:0 0 20px}
+.summary li::before{content:counter(s);position:absolute;left:0;top:2px;width:31px;height:31px;border-radius:50%;
+  background:var(--accent);color:#fff;font-family:var(--sans);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.finale{text-align:center;margin:54px 0 0}
+.finale .wait{font-family:var(--sans);font-size:15px;color:var(--muted);font-style:italic;margin:0 0 10px}
+.finale .tb{font-family:var(--sans);font-size:clamp(30px,7vw,52px);font-weight:800;letter-spacing:-.03em;color:var(--warn);line-height:1.05;margin:0}
+.finale .after{margin-top:18px;font-size:18px}
+.voicenote{margin:56px 0 0;padding:18px 20px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;font-size:16px;line-height:1.6;color:var(--muted)}
+.voicenote .tag{display:block;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.voicenote p{margin:0}
+.voicenote strong{color:var(--text)}
+.voicenote a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+footer{border-top:1px solid var(--border);margin-top:70px;padding-top:28px;font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.65}
+footer .fname{font-weight:700;color:var(--text);font-size:15px}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+footer .cite{margin-top:18px;padding:14px 16px;background:var(--surface-2);border-radius:10px;font-size:13px;color:var(--muted)}
+footer .cite b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:2px 6px;border-radius:5px;border:1px solid var(--border)}
+@media (max-width:640px){
+  body{font-size:18px}
+  header.hero{padding:40px 0 26px}
+  .wrap{padding:0 18px 60px}
+  .toc{padding:16px 18px}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top">Reading a Clinical AI Paper, <span>Clearly Explained</span></a>
+    <nav>
+      <a href="#part0">Verbs</a>
+      <a href="#part1">Ladder</a>
+      <a href="#part2">Data</a>
+      <a href="#part3">Leakage</a>
+      <a href="#part4">Numbers</a>
+      <a href="#part5">Travel</a>
+      <a href="#part6">Utility</a>
+      <a href="#part7">Humans</a>
+      <a href="#part8">LLMs</a>
+      <a href="#part9">Toolbox</a>
+    </nav>
+    <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle dark mode">◐</button>
+  </div>
+</div>
+
+<div class="wrap" id="top">
+
+<header class="hero">
+  <p class="kicker">A clinician's field guide</p>
+  <h1>How to Read a Clinical AI Paper,<br>Clearly Explained!!!</h1>
+  <p class="subtitle">The evidence ladder, leakage, calibration, net benefit, fairness, LLM traps, and the full toolbox.</p>
+  <div class="byline">
+    <div class="name">Ibrahim Halil Tanboga, MD, PhD</div>
+    <div class="affil">Atlas University, Faculty of Medicine, Departments of Biostatistics and Cardiology, Istanbul, Turkey</div>
+    <div class="mail">Correspondence: <a href="mailto:haliltanboga@gmail.com">haliltanboga@gmail.com</a></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#part0">What kind of question is this<span class="t-sub">, anyway?</span></a></li>
+    <li><a href="#part1">The Golden Rule<span class="t-sub">, match the claim to the evidence</span></a></li>
+    <li><a href="#part2">The data, the labels<span class="t-sub">, and the reference standard</span></a></li>
+    <li><a href="#part3">Leakage, optimism<span class="t-sub">, and the forking paths</span></a></li>
+    <li><a href="#part4">The numbers<span class="t-sub">, and the traps inside AUC = 0.94</span></a></li>
+    <li><a href="#part5">Does it travel?<span class="t-sub"> External validation, case-mix, drift</span></a></li>
+    <li><a href="#part6">Does it beat anything<span class="t-sub">, and does it help?</span></a></li>
+    <li><a href="#part7">Humans, fairness<span class="t-sub">, and the wild</span></a></li>
+    <li><a href="#part8">The LLM corner<span class="t-sub">, new species, new traps</span></a></li>
+    <li><a href="#part9">The toolbox<span class="t-sub">, which checklist for which paper</span></a></li>
+    <li class="nonum"><a href="#summary">In summary…<span class="t-sub"> the 60-second read</span></a></li>
+  </ol>
+</nav>
+
+<p class="song">🎸 Some models are clever, some models just cheat...<br>
+if you don't check the plumbing, the hype's hard to beat...<br>
+StatQuest!</p>
+
+<p class="lead">Hello! Welcome to this Quest. Today we're going to talk about how to evaluate a clinical AI paper, and it's gonna be clearly explained!</p>
+
+<div class="callout c-note">
+  <span class="tag">Note</span>
+  <p>This Quest assumes you have seen at least one headline that says "AI outperforms doctors." If not... check out literally any newsfeed.</p>
+</div>
+
+<p class="lead-2">Meet our specimen: <strong>HeartBot 3000</strong>, a deep-learning model that reads ECGs and predicts heart failure within one year. The paper reports <strong>AUC = 0.94</strong>, says HeartBot "outperforms cardiologists," and concludes it is "ready for clinical use." Exciting! Now let's take it apart, one piece at a time.</p>
+
+<h2 class="part" id="part0"><span class="num">Part 0</span>What kind of question is this, anyway?</h2>
+
+<p>Before any metric, do the <strong>verb audit</strong>. Circle the verbs in the title, the abstract and the conclusion. <em>Describes? Predicts? Explains? Improves? Recommends treatment?</em> Each verb demands a different kind of evidence. Papers drift between them, and they drift in one predictable direction: the abstract says "predicts," the methods run an association analysis, the discussion whispers "mechanism," and by the conclusion somebody is shouting "implement."</p>
+
+<p>So classify the aim. Is it <strong>association</strong> (X and Y travel together), <strong>prediction</strong> (given today's data, estimate tomorrow's risk), <strong>causation</strong> (if we intervene, what changes?), or <strong>decision support</strong>? These form a one-way street. Intubation strongly <em>predicts</em> death, and nobody thinks that is an argument against intubation.</p>
+
+<div class="callout c-key">
+  <span class="tag">★ The confusion that hides in plain sight</span>
+  <p>A model that finds <strong>high-risk</strong> patients has not found the patients who <strong>benefit from treatment</strong>. "Prognostic" and "treatment-selecting" are different creatures, and only randomized or properly causal evidence separates them.</p>
+</div>
+
+<p>While we're here: feature importance is not an intervention target. Caviar consumption predicts being a millionaire, but no amount of caviar will make you one. Small bam.</p>
+
+<h2 class="part" id="part1"><span class="num">Part 1</span>The Golden Rule, match the claim to the evidence</h2>
+
+<p>The whole game, in one mantra:</p>
+
+<div class="formula">
+  <span class="lbl">The mantra</span>
+  Association is not prediction. Prediction is not causation.<br>Accuracy is not clinical utility. Deployment is not clinical effectiveness.
+</div>
+
+<p>(The extended remix: detection is not benefit, explanation is not causation, and a model update is not a validation.)</p>
+
+<p>A paper is never judged by how fancy its architecture is. It is judged by whether the <strong>claim</strong> matches the <strong>evidence</strong>. And for that... oh no, it's the dreaded <strong>Terminology Alert!</strong>... you need the <strong>evidence ladder</strong>.</p>
+
+<div class="callout c-term">
+  <span class="tag">⚠ Terminology alert</span>
+  <p>The <strong>evidence ladder</strong> has six rungs, and every AI paper stands on exactly one of them.</p>
+</div>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Rung</th><th>What they did</th><th>The biggest claim allowed</th></tr></thead>
+  <tbody>
+    <tr><td class="rung">1</td><td>Technical proof-of-concept (retrospective, curated data)</td><td>"feasible, needs validation"</td></tr>
+    <tr><td class="rung">2</td><td>Internally validated model (leakage-safe resampling/splits)</td><td>"promising candidate model"</td></tr>
+    <tr><td class="rung">3</td><td>Externally validated model (independent time/site/device/population)</td><td>"performs in <strong>those tested</strong> settings"</td></tr>
+    <tr><td class="rung">4</td><td>Decision-support candidate (+ calibration, added value, net benefit)</td><td>"candidate for prospective evaluation"</td></tr>
+    <tr><td class="rung">5</td><td>Implementation-ready (silent + live prospective testing, monitoring plan)</td><td>"ready for controlled roll-out"</td></tr>
+    <tr><td class="rung">6</td><td>Clinically proven intervention (pragmatic/cluster/stepped-wedge RCT)</td><td>"improved care <strong>where studied</strong>"</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure>
+  <div class="figbox"><img src="ai_table1_ladder_en.png" alt="The evidence ladder drawn as six stacked, offset cards from technical proof-of-concept at the bottom to clinically proven intervention at the top, each with the claim it allows."></div>
+  <figcaption><b>Table 1.</b> The same six rungs as a ladder. Find the rung first, then check that the claim doesn't live higher up.</figcaption>
+</figure>
+
+<p>Your first move with any paper: find the rung, then read the conclusion. If the conclusion lives even one rung above the evidence, that gap <em>is</em> the finding. Reviewers have a four-word verdict vocabulary for claims (supported, overstated, unsupported, clinically premature) and a closing sentence worth stealing: <em>"Based on the available evidence, this model is best classified as ___."</em></p>
+
+<p>HeartBot did a single-hospital retrospective analysis and claimed "ready for clinical use." Rung 2 evidence in a rung 5 costume. <span class="bam">BAM!</span> (A disappointed bam.)</p>
+
+<div class="callout c-note">
+  <span class="tag">Note</span>
+  <p>Even rung 6 comes with fine print. Effectiveness proven <em>without ongoing monitoring</em> is still an overclaim, because a model can be safe at publication and unsafe two years later.</p>
+</div>
+
+<h2 class="part" id="part2"><span class="num">Part 2</span>The data, the labels, and the "reference standard"</h2>
+
+<p>First question: <strong>how many patients?</strong> Not images. "10,000 images" can mean 80 patients and 12 events, and events, not rows, are the currency of information here. Data augmentation makes copies, not patients.</p>
+
+<p>Then: who was excluded? If the messy, comorbid, poor-quality-input cases were quietly dropped, the study measured an idealized world. Failed and indeterminate outputs belong in the accounting too, the scan the model refused and the patient with missing labs included. In clinic, "no answer" is an answer, so it has to be counted like one.</p>
+
+<div class="callout c-trap">
+  <span class="tag">⚑ Trap</span>
+  <p>Missing data is rarely innocent. The lab that was never ordered often encodes the doctor's judgment that the patient was fine. Delete the incomplete rows and you have deleted exactly that signal.</p>
+</div>
+
+<p>Now the labels. Polite papers say "ground truth"; careful papers say <strong>reference standard</strong>, because a perfect gold standard rarely exists. Ask who made the labels, how many annotators there were, what they were blinded to, and how well they agreed.</p>
+
+<p>Then hunt the classic traps. <strong>Incorporation bias</strong> is a label taken from the radiology report of the <em>same image</em> the model reads, which is circular. <strong>Verification bias</strong> is the confirmatory test that only suspicious patients received. And <strong>spectrum bias</strong> is the one people forget: the negative group has to contain the disease's real look-alikes, not healthy volunteers. Separating the very sick from the very well is easy. Clinic lives in the messy middle.</p>
+
+<h2 class="part" id="part3"><span class="num">Part 3</span>Leakage, optimism, and the forking paths</h2>
+
+<div class="callout c-term">
+  <span class="tag">⚠ Terminology alert</span>
+  <p><strong>Leakage</strong> is any information from the future, from the answer, or from the test set sneaking into training.</p>
+</div>
+
+<p>The greatest hits: the same patient's ECGs in both training and test (so demand <strong>patient-level splitting</strong>, which is necessary but not sufficient, since sites, devices, vendors and repeat visits leak too); the model that "predicts" pneumothorax by spotting the chest tube used to treat it; the "early detection" model fed notes written <em>after</em> the diagnosis. Ask for the timeline. Every predictor has to exist at the moment of prediction.</p>
+
+<p>Then the quieter sin: <strong>optimism</strong>. Preprocessing, imputation, feature selection, tuning, threshold-picking. Every one of those steps has to live <em>inside</em> the validation loop, repeated in every fold. And ask the multiplicity question, which almost nobody reports: <em>how many models did you try before this one?</em> "We tried forty and report the champion" is unreported multiple testing.</p>
+
+<div class="aside">
+  <span class="who">🤔 A nuance the pros insist on</span>
+  <p>A single held-out split is not automatically the gold standard, and in small datasets bootstrap or nested cross-validation is usually better. The real rule is that the final test data must be untouched by <strong>every</strong> development decision, thresholds and calibration included.</p>
+</div>
+
+<p>Sample size has rules too. Forget the "10 events per variable" folklore. Modern guidance sizes studies for the precision of calibration and threshold metrics, and it does that for development and for testing separately. <span class="bam">BAM!</span></p>
+
+<h2 class="part" id="part4"><span class="num">Part 4</span>The numbers, and the traps inside "AUC = 0.94"</h2>
+
+<p>Time for plug-and-chug. HeartBot: sensitivity 90%, specificity 90%. Screen 1,000 patients at 1% prevalence. Nine of the 10 sick patients are caught. Then come the false alarms on 10% of the 990 healthy people, which is 99 more. Of 108 flags, 9 are real: <strong>PPV ≈ 8%</strong>.</p>
+
+<figure>
+  <div class="figbox"><img src="ai_fig1_ppv_en.png" alt="Screening 1,000 people at 1% prevalence with 90% sensitivity and 90% specificity produces 108 flags, of which 9 are true positives and 99 are false alarms."></div>
+  <figcaption><b>Figure 1.</b> The prevalence trap. Same sensitivity, same specificity, and 92% of the alarms are false, because the prevalence did it.</figcaption>
+</figure>
+
+<p>Same model, different prevalence, different world. That is why smart papers show expected TP/FP/TN/FN <em>per 1,000 patients at the intended-use prevalence</em>, and why PPVs from enriched 50/50 case-control sets are theater.</p>
+
+<div class="callout c-key">
+  <span class="tag">★ The grown-up framing</span>
+  <p>It is Bayesian: a test's job is to move the <strong>pre-test probability</strong> across an action threshold. If the post-test probability changes no decision, accuracy is trivia.</p>
+</div>
+
+<p>Now, the <strong>AUC</strong>. It measures <strong>discrimination</strong>, which is the probability that the model <em>ranks</em> a random sick patient above a random healthy one. Ranking. That's all it does. It is case-mix dependent, so the same model scores higher in a more heterogeneous cohort; it is unstable in small samples; and the "0.80 = good" labels belong in the bin.</p>
+
+<p>Here's the killer example. Suppose the model gives every future-event patient 4% and every event-free patient 2%. Perfect ranking, so <strong>AUC = 1.0</strong>. Treatment threshold is 10%. Nobody gets treated. A flawless AUC just missed every patient. Wah-wah.</p>
+
+<p>What was missing is <strong>calibration</strong>: when the model says 20%, do about 20 of 100 such patients actually have the event? Methodologists call it the <strong>Achilles heel of predictive analytics</strong>, and it comes with a hierarchy. Calibration-in-the-large catches systematic over- or under-shoot. A slope below 1 usually means overfit, extreme predictions <em>in development</em>, although in a new population it can also just reflect a different case-mix, so read it together with the intercept and the plot. Then the thing you actually want to see: a <strong>smoothed calibration curve</strong> with confidence bands and a rug showing the risk distribution. Decile dots and a lonely Hosmer–Lemeshow p-value do not count.</p>
+
+<figure>
+  <div class="figbox"><img src="ai_fig2_auc_calibration_en.png" alt="Left: perfect ranking gives AUC 1.0 while every predicted risk sits below the 10% treatment threshold, so nobody is treated. Right: a smoothed calibration curve with a confidence band and a rug, sitting below the 45 degree line at the 7.5% decision threshold."></div>
+  <figcaption><b>Figure 2.</b> Left, an AUC of 1.0 that treats nobody. Right, what a calibration plot should look like: smoothed curve, confidence band, a rug showing where patients actually live, and the decision threshold marked so you can read the curve where it matters.</figcaption>
+</figure>
+
+<div class="callout c-trap">
+  <span class="tag">⚑ Where it actually bites</span>
+  <p>The part that matters clinically is calibration <strong>near the decision threshold</strong>. If treatment triggers at 7.5%, being perfect at 1% and at 40% while over-calling around 7.5% still harms patients.</p>
+</div>
+
+<p>Two accounting notes. The <strong>Brier score</strong> is an overall accuracy score that blends calibration with discrimination, which makes it a nice supplement and <em>not</em> calibration evidence. And every metric deserves a <strong>confidence interval</strong>, because a number without uncertainty is a mood.</p>
+
+<p>One more layer papers skip: <strong>individual uncertainty</strong>. A patient with predicted risk 18% sits under a 20% treat threshold. But if the interval runs from 12% to 28%, that "don't treat" is a coin toss wearing a suit. Good systems know when they don't know, and they abstain. <span class="bam">Double BAM!!</span></p>
+
+<h2 class="part" id="part5"><span class="num">Part 5</span>Does it travel? External validation, case-mix, and drift</h2>
+
+<p><strong>External validation</strong> means the <em>locked, unchanged</em> model applied to genuinely independent data: different time, site, device, or population. Say which kind, because it is a spectrum, not a stamp.</p>
+
+<p>It has to report discrimination and calibration, and ideally net benefit. Calibration is what usually breaks first. Demand <strong>site-level results</strong> as well, since a pooled AUC can average 8 fine hospitals with 2 where the model is dangerous. And interpret drops with care. A lower external AUC can mean a narrower case-mix rather than a worse model, so ask before convicting.</p>
+
+<figure>
+  <div class="figbox"><img src="ai_fig3_sites_en.png" alt="Bar chart of external AUC at ten sites: eight sites sit above the pooled AUC of 0.80 while sites I and J fall to 0.62 and 0.65."></div>
+  <figcaption><b>Figure 3.</b> A pooled AUC of 0.80 looks fine. Two of the ten sites are the reason it isn't.</figcaption>
+</figure>
+
+<p>If calibration broke, fixing it is normal. There is a ladder for that (update the intercept, then the slope, then the coefficients, then full redevelopment), the fix has to be reported <em>separately</em> from the original validation, and the updated model needs fresh independent testing.</p>
+
+<div class="callout c-trap">
+  <span class="tag">⚑ Trap</span>
+  <p><strong>Recalibrating on the test data and calling it "validated" is updating in a trench coat.</strong></p>
+</div>
+
+<p>After deployment the world keeps moving: case-mix, scanners, coding, treatments. So monitoring has to track <strong>calibration drift and subgroup drift</strong>, not just AUC, with triggers, rollback plans, even retirement criteria. As the methodologists put it, <em>there is no such thing as a validated prediction model</em>. Validation is a subscription, not a diploma. <span class="bam">BAM!</span></p>
+
+<h2 class="part" id="part6"><span class="num">Part 6</span>Does it beat anything, and does it <em>help</em>?</h2>
+
+<p><strong>Compared to what?</strong> Beating nothing is not news. The fair fight is against the existing clinical score and against a simple logistic regression on routine variables. A famous systematic review found that across low-bias clinical studies, machine learning beat plain logistic regression by a logit-AUC difference of exactly <strong>0.00</strong>. Head-to-head, on the <em>same</em> dataset.</p>
+
+<p>And +0.02 AUC is not the question anyway. The question is <strong>which patients crossed the decision threshold, and in which direction</strong>. (Beware the NRI here, the "reclassification" number that flatters almost anything. Without action-linked categories and good calibration, it is confetti.)</p>
+
+<p>Then the only question patients care about: is using it better than not using it? That is <strong>decision curve analysis</strong>. Pick the plausible range of action thresholds, remembering that the threshold <em>is</em> the exchange rate (treat at 10% and you are saying one true positive is worth nine false positives), then compare the model's <strong>net benefit</strong> against treat-all, treat-none, and current practice. Do it on <strong>calibrated</strong> risks, because a miscalibrated model can have a gorgeous AUC and <em>negative</em> net benefit. Actively harmful, in other words.</p>
+
+<figure>
+  <div class="figbox"><img src="ai_fig4_dca_en.png" alt="Decision curve analysis: the well-calibrated model stays above treat-everyone and treat-no-one, while the same model miscalibrated falls below the treat-everyone line across the clinically plausible threshold range."></div>
+  <figcaption><b>Figure 4.</b> Two curves from the <em>same</em> model with the <em>same</em> AUC. Miscalibrated, it drops below "treat everyone," which means using it is worse than having no model at all.</figcaption>
+</figure>
+
+<p>But a positive decision curve is a candidacy, not a coronation. It does not count the harms downstream: <strong>overdiagnosis</strong> (more detection is not more health), cascade testing, alert burden, cost. The algorithm is not free software either. Integration, monitoring, retraining and false-alarm workups all send invoices. <span class="bam">Triple BAM? Not yet. Hold on.</span></p>
+
+<h2 class="part" id="part7"><span class="num">Part 7</span>Humans, fairness, and the wild</h2>
+
+<div class="callout c-key">
+  <span class="tag">★ The single most important idea here</span>
+  <p><strong>The unit of evaluation is the human-plus-AI team.</strong> "AI outperforms clinicians" requires a proper reader study with three arms: AI alone, clinician alone, and clinician + AI. Realistic cases at realistic prevalence, blinded, with statistics that respect reader-and-case clustering.</p>
+</div>
+
+<p>Then measure what people <em>do</em> with wrong outputs. <strong>Automation bias</strong> is following the confident-but-wrong AI, and it has a mirror image in under-reliance. Override rates, alert fatigue and deskilling belong in the same paragraph. So does the unglamorous plumbing that decides everything in practice: who sees the output, when they see it, what happens when the model fails or abstains, latency, fail-safes, and who is accountable.</p>
+
+<p>The road to the top rungs runs through a <strong>silent trial</strong>. The model runs live in shadow mode, predictions hidden from clinicians, while the team measures feasibility, drift and latency. It proves the pipes work. It proves zero clinical benefit. After that comes early live evaluation, where human factors and safety are the point (DECIDE-AI territory), and only then a pragmatic, cluster, or stepped-wedge trial with a <em>version-locked</em> model.</p>
+
+<div class="callout c-note">
+  <span class="tag">A sobering scoreboard</span>
+  <p>In a review of <strong>65 AI RCTs</strong>, roughly <strong>two in five interventions showed no benefit over standard care</strong>, despite a median development AUROC of 0.81.</p>
+</div>
+
+<h3>Fairness is not a demographic table</h3>
+
+<p>For every important subgroup you want event counts, discrimination, <strong>calibration</strong> (does "20%" mean 20% for everyone?), threshold metrics, and net benefit. Aggregate excellence can hide subgroup harm, and a subgroup that is systematically under-risked gets systematically under-triaged.</p>
+
+<p>Three fallacies deserve names. "We removed race, so it's fair" ignores proxies. "No significant difference" usually means no power. And parity-at-any-cost misses the real standard, which is a <strong>minimum acceptable floor for every group</strong>.</p>
+
+<div class="callout c-trap">
+  <span class="tag">⚑ The cautionary giant</span>
+  <p>A deployed algorithm serving roughly <strong>200 million Americans</strong> used <em>healthcare cost</em> as its label for need. Fixing that one label choice would have nearly tripled the share of Black patients flagged for extra help, from <strong>17.7% to 46.5%</strong>. Fairness also <strong>drifts</strong>, and the worst-served groups usually degrade first.</p>
+</div>
+
+<h3>Explainability, briefly, because the hype is loud</h3>
+
+<p>Saliency maps and SHAP values <em>describe</em> what the model is sensitive to. They do not explain biology, they are not causal, and they are <strong>not validation</strong>. The heatmap can glow right on the lesion while the model is secretly reading the scanner's signature. If explanations aren't tested for stability and reviewed against failure cases, they're decoration.</p>
+
+<p>And the bedrock beneath all of it, <strong>reproducibility</strong>: could an independent team actually compute a prediction for a new patient? That needs coefficients or weights, preprocessing, thresholds, versions, prompts. "Code available upon request" is where reproducibility goes to die.</p>
+
+<h2 class="part" id="part8"><span class="num">Part 8</span>The LLM corner, new species, new traps</h2>
+
+<p>For chatbot and LLM papers, extend the checklist.</p>
+
+<p>Pin the exact <strong>model version, date, parameters and prompts</strong>, because results on a silently-updating API are unreproducible. Check <strong>contamination</strong>: was the exam in the training data? Private, fresh clinical queries are the antidote. Insist that grading is done by <strong>blinded clinical experts with a prespecified rubric</strong>, since automated text scores correlate with human judgment loosely, and occasionally in the wrong direction.</p>
+
+<div class="callout c-key">
+  <span class="tag">★ Count these separately</span>
+  <p>Count <strong>omissions separately from hallucinations</strong>. In one 13,000-sentence clinician-annotated corpus, hallucinations ran at <strong>1.5%</strong> while dangerous <em>omissions</em> ran at <strong>3.5%</strong>. The model leaves out more than it makes up.</p>
+</div>
+
+<p>And if an "LLM judge" does the scoring, it has to be validated against clinicians first. The state of the field, in one review of <strong>519 studies</strong>: only <strong>5%</strong> used real patient-care data, and <strong>95%</strong> used accuracy as the primary metric.</p>
+
+<p>When the model can <em>act</em>, ordering tests, messaging patients, editing records, you are looking at <strong>agentic AI</strong> and a new risk class. Permission boundaries, human approval gates, audit logs, rollback. No logs, no safety claim. <span class="bam">BAM!</span></p>
+
+<h2 class="part" id="part9"><span class="num">Part 9</span>The toolbox</h2>
+
+<p>You don't have to memorize this. Checklists exist, and each one is mapped to a job.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Tool</th><th>Use it when the paper is...</th></tr></thead>
+  <tbody>
+    <tr><td><strong>TRIPOD+AI</strong> (2024)</td><td>any prediction/diagnostic model, reporting (supersedes TRIPOD 2015)</td></tr>
+    <tr><td><strong>PROBAST+AI</strong> (2025)</td><td>...and you're grading <strong>risk of bias</strong> (different job than reporting!)</td></tr>
+    <tr><td><strong>STARD-AI</strong> (2025) / <strong>QUADAS-2</strong></td><td>diagnostic accuracy studies: reporting / appraisal</td></tr>
+    <tr><td><strong>CLAIM</strong> (2020, upd. 2024)</td><td>medical imaging AI, cross-specialty</td></tr>
+    <tr><td><strong>DECIDE-AI</strong> (2022)</td><td>early live clinical evaluation</td></tr>
+    <tr><td><strong>SPIRIT-AI / CONSORT-AI</strong> (2020)</td><td>AI trial protocols / completed AI RCTs</td></tr>
+    <tr><td><strong>TRIPOD-LLM</strong> (2025, living) + <strong>CHART</strong></td><td>LLM studies / chatbot health advice</td></tr>
+    <tr><td><strong>PRISMA-AI</strong>; <strong>CHEERS-AI</strong></td><td>systematic reviews; economic evaluations</td></tr>
+    <tr><td><strong>FUTURE-AI</strong> (2025)</td><td>trustworthiness audit: Fairness, Universality, Traceability, Usability, Robustness, Explainability</td></tr>
+    <tr><td>Smoothed calibration plot + <strong>DCA/net benefit</strong></td><td>any paper claiming clinical usefulness</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure>
+  <div class="figbox"><img src="ai_table2_toolbox_en.png" alt="The toolbox as a card: ten reporting and appraisal checklists paired with the kind of paper each one is for."></div>
+  <figcaption><b>Table 2.</b> The toolbox as a card, for pinning above the desk.</figcaption>
+</figure>
+
+<div class="callout c-note">
+  <span class="tag">Note</span>
+  <p>A completed checklist proves the paper is <em>transparent</em>, not that it is <em>right</em>. Reporting ≠ low bias ≠ usefulness. That is the three-layer rule.</p>
+</div>
+
+<hr class="rule">
+
+<h2 class="part" id="summary"><span class="num">Wrap-up</span>In summary… (the 60-second read)</h2>
+
+<ol class="summary">
+<li><strong>Verb audit.</strong> What kind of question is this, and does "high risk" quietly become "treat this"?</li>
+<li><strong>Find the rung.</strong> The claim-evidence gap is the finding.</li>
+<li><strong>Count patients and events</strong>, interrogate the reference standard, hunt leakage and optimism (whole pipeline inside validation, and how many models were tried?).</li>
+<li><strong>Never accept AUC alone.</strong> Demand per-1,000 counts at real prevalence, a smoothed calibration curve, uncertainty intervals, and honesty near the threshold.</li>
+<li><strong>External validation</strong> means a locked model, site-level results and calibration included, with any updating reported separately, and monitoring that covers calibration and subgroup drift.</li>
+<li><strong>Beat the existing score <em>and</em> simple regression</strong> on the same data, then show net benefit on calibrated risks across plausible thresholds, and remember overdiagnosis and the invoice.</li>
+<li><strong>The team is the unit.</strong> Three arms, automation bias, workflow plumbing, silent trial before glory; fairness means subgroup calibration with a floor; explanations are description, not validation; reproducibility or it didn't happen.</li>
+<li><strong>LLMs.</strong> Pin, decontaminate, expert-grade, count omissions; agents need audit logs.</li>
+</ol>
+
+<div class="formula" style="margin-top:34px">
+  <span class="lbl">And the mantra, one last time, because I like repeating myself</span>
+  association ≠ prediction ≠ causation; accuracy ≠ utility; detection ≠ benefit;<br>high risk ≠ treatment benefit; deployment ≠ effectiveness.
+</div>
+
+<div class="finale">
+  <p class="wait">Wait for it...</p>
+  <p class="tb">TRIPLE BAM!!!</p>
+  <p class="after">Hooray!!! We've made it to the end of another exciting Quest. Now go find an "AI outperforms doctors" paper and read it with your new x-ray eyes. Alright, until next time... <strong>Quest on!</strong></p>
+</div>
+
+<div class="voicenote">
+  <span class="tag">A note on the voice</span>
+  <p>The style of this piece, the dreaded terminology alerts, the BAMs, and the habit of walking through one small step at a time, is borrowed with admiration from <strong>Joshua (Josh) Starmer, PhD</strong>, creator of <a href="https://statquest.org" target="_blank" rel="noopener">StatQuest</a>. All the errors are mine; all the BAMs are his.</p>
+</div>
+
+<footer>
+  <div class="fname">Ibrahim Halil Tanboga, MD, PhD</div>
+  <div>Atlas University, Faculty of Medicine, Departments of Biostatistics and Cardiology, Istanbul, Turkey</div>
+  <div>Correspondence: <a href="mailto:haliltanboga@gmail.com">haliltanboga@gmail.com</a></div>
+  <div class="cite">
+    <b>How to cite</b>
+    Tanboga IH. How to Read a Clinical AI Paper, Clearly Explained!!! The evidence ladder, leakage, calibration, net benefit, fairness, LLM traps, and the full toolbox. 2026. Available at: https://ihtanboga.github.io/clinical_ai_paper
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var bar = document.getElementById('progress');
+  function tick(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', tick, {passive:true});
+  window.addEventListener('resize', tick);
+  tick();
+
+  var btn = document.getElementById('themeBtn');
+  var saved = null;
+  try { saved = localStorage.getItem('aipaper-theme'); } catch(e){}
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = cur ? (cur === 'dark' ? 'light' : 'dark') : (sysDark ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('aipaper-theme', next); } catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
