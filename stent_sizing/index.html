@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Culprit lesion size and location in OMI: an annotated reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --ink:#000000; --ink-soft:#1c2a47; --navy:#12305f; --red:#b0122b;
+  --amber:#6f4700; --amber-bg:#fff1cc; --note:#f1f4fa; --rule:#cfd6e3;
+  --contrast:#12305f; --aorta:#e2e8f3; --field-0:#ffffff; --field-1:#e3eaf5; --ghost:#12305f;
+  --lad:#12305f; --rca:#b0122b; --lcx:#d39714; --other:#a3b4d3;
+  --prox:#12305f; --mid:#4c72b2; --dist:#b7c8e6;
+  --on-lad:#ffffff; --on-rca:#ffffff; --on-lcx:#000000; --on-other:#000000;
+  --on-prox:#ffffff; --on-mid:#ffffff; --on-dist:#000000;
+  --chip-bg:#12305f; --chip-fg:#ffffff;
+  --serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;
+  --sans:'Public Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0b1120; --ink:#f3f6fb; --ink-soft:#c9d4ea; --navy:#9bb8ff; --red:#ff6b7f;
+    --amber:#f2b64c; --amber-bg:#2b2210; --note:#121b2e; --rule:#2a3754;
+    --contrast:#d4e2ff; --aorta:#1a2540; --field-0:#111a2e; --field-1:#0b1120; --ghost:#9bb8ff;
+    --lad:#9bb8ff; --rca:#ff6b7f; --lcx:#f2b64c; --other:#56688f;
+    --prox:#9bb8ff; --mid:#5f82c8; --dist:#34507f;
+    --on-lad:#0b1120; --on-rca:#0b1120; --on-lcx:#0b1120; --on-other:#ffffff;
+    --on-prox:#0b1120; --on-mid:#0b1120; --on-dist:#ffffff;
+    --chip-bg:#9bb8ff; --chip-fg:#0b1120;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0b1120; --ink:#f3f6fb; --ink-soft:#c9d4ea; --navy:#9bb8ff; --red:#ff6b7f;
+  --amber:#f2b64c; --amber-bg:#2b2210; --note:#121b2e; --rule:#2a3754;
+  --contrast:#d4e2ff; --aorta:#1a2540; --field-0:#111a2e; --field-1:#0b1120; --ghost:#9bb8ff;
+  --lad:#9bb8ff; --rca:#ff6b7f; --lcx:#f2b64c; --other:#56688f;
+  --prox:#9bb8ff; --mid:#5f82c8; --dist:#34507f;
+  --on-lad:#0b1120; --on-rca:#0b1120; --on-lcx:#0b1120; --on-other:#ffffff;
+  --on-prox:#0b1120; --on-mid:#0b1120; --on-dist:#ffffff;
+  --chip-bg:#9bb8ff; --chip-fg:#0b1120;
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px); scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+a{color:var(--navy)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red); outline-offset:2px; border-radius:4px}
+img,svg{max-width:100%}
+
+.topbar{position:sticky; top:env(safe-area-inset-top,0px); z-index:30; background:var(--paper); border-bottom:1px solid var(--rule)}
+.topbar-inner{max-width:1200px; margin:0 auto; padding:10px 24px; display:flex; align-items:center; gap:18px}
+.brand{font-family:var(--serif); font-weight:600; font-size:1.05rem; white-space:nowrap}
+.jump{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.jump::-webkit-scrollbar{display:none}
+.jump a{font-size:.88rem; font-weight:600; color:var(--ink); text-decoration:none; padding:6px 10px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.jump a:hover{background:var(--note)}
+.jump a.active{background:var(--navy); color:var(--paper)}
+.toggle{display:flex; align-items:center; gap:10px; background:none; border:0; color:var(--ink); font:600 .88rem var(--sans); cursor:pointer; padding:6px 2px; white-space:nowrap}
+.toggle .sw{width:38px; height:22px; border-radius:999px; background:var(--rule); position:relative; transition:background .2s}
+.toggle .sw::after{content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--paper); transition:transform .2s}
+.toggle[aria-pressed="true"] .sw{background:var(--navy)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(16px)}
+
+.hero{max-width:1200px; margin:0 auto; padding:60px 24px 20px}
+.hero h1{font-family:var(--serif); font-weight:600; font-size:clamp(2.3rem,5.4vw,4.4rem); line-height:1.03; letter-spacing:-.018em; margin:0 0 22px; max-width:15ch}
+.deck{font-family:var(--serif); font-size:clamp(1.1rem,1.7vw,1.32rem); line-height:1.5; max-width:60ch; margin:0 0 26px; color:var(--ink-soft)}
+.byline{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:.95rem}
+.byline .who{line-height:1.3}
+.byline .who b{display:block}
+.byline .files{display:flex; gap:6px; flex-wrap:wrap; margin-left:auto}
+.avatar{width:44px; height:44px; border-radius:50%; background:var(--navy); color:var(--paper); display:grid; place-items:center; font:700 .92rem var(--sans); letter-spacing:.03em; flex:none}
+
+.hero-fig{margin:40px 0 0}
+.fig-scroll{overflow-x:auto; border-radius:18px; -webkit-overflow-scrolling:touch}
+.fx{display:block; width:100%; min-width:720px; height:auto}
+.fx .aorta{fill:var(--aorta)}
+.fx .lumen{fill:var(--contrast)}
+.fx .branch{stroke:var(--contrast); fill:none; stroke-linecap:round}
+.fx .cath{stroke:var(--ink); fill:none; stroke-width:9; stroke-linecap:round}
+.fx .cath-in{stroke:var(--aorta); fill:none; stroke-width:3.5; stroke-linecap:round}
+.fx .ghost{stroke:var(--ghost); fill:none; stroke-width:1.6; stroke-dasharray:7 6; opacity:.8}
+.fx .cal{stroke:var(--ink); stroke-width:1.4; fill:none}
+.fx .cal-strong{stroke:var(--navy); stroke-width:4; fill:none; stroke-linecap:round}
+.fx .culprit{stroke:var(--red); fill:none; stroke-width:2.5}
+.fx .t{font:500 13px var(--sans); fill:var(--ink)}
+.fx .ts{font:700 14px var(--sans); fill:var(--ink)}
+.fx .tr{font:700 14px var(--sans); fill:var(--red)}
+.fx .kb circle{fill:var(--ink)}
+.fx .kb text{fill:var(--paper); font:700 11.5px var(--sans)}
+.fx .kb.red circle{fill:var(--red)}
+.fx .overlay{animation:reveal .9s ease-out .35s both}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+
+.keys{display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:22px 26px; margin:26px 0 0}
+.key{border-top:2px solid var(--ink); padding-top:12px}
+.key h2{font:700 1rem/1.25 var(--sans); margin:0 0 6px; display:flex; align-items:center; gap:9px}
+.kbadge{width:23px; height:23px; border-radius:50%; background:var(--ink); color:var(--paper); display:inline-grid; place-items:center; font:700 .75rem var(--sans); flex:none}
+.kbadge.red{background:var(--red)}
+.key p{margin:0 0 8px; font-size:.94rem}
+.key .big{font-family:var(--serif); font-size:1.9rem; font-weight:600; line-height:1.1; display:block; margin:2px 0 6px; font-variant-numeric:lining-nums tabular-nums}
+.figcap{font-family:var(--serif); font-size:.95rem; margin:14px 0 0; max-width:80ch}
+
+.thread{max-width:1200px; margin:0 auto; padding:36px 24px 30px}
+.thread-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:10px; margin-bottom:10px}
+.thread-head h2{font:600 clamp(1.7rem,3vw,2.3rem)/1.1 var(--serif); margin:0}
+.thread-head p{margin:0; font-size:.92rem}
+.row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:36px; padding:22px 0; position:relative}
+.row::before{content:""; position:absolute; left:44px; top:0; bottom:0; width:2px; background:var(--rule)}
+.row:first-of-type::before{top:44px}
+.row.end::before{bottom:auto; height:44px}
+.stack{display:grid; gap:14px; align-self:start; position:relative; z-index:1}
+.tweet{position:relative; z-index:1; background:var(--paper); border:1px solid var(--rule); border-radius:16px; padding:18px 22px 20px; align-self:start}
+.tw-head{display:flex; align-items:center; gap:12px; margin-bottom:12px}
+.tw-name{font-weight:700; line-height:1.2}
+.tw-handle{color:var(--navy); font-size:.9rem}
+.tw-count{margin-left:auto; font-weight:700; font-size:.88rem; font-variant-numeric:tabular-nums; color:var(--ink-soft)}
+.tweet p{margin:0 0 .7em}
+.tweet p:last-child{margin-bottom:0}
+.tweet .lead{font-size:1.18rem; font-weight:700; line-height:1.3}
+.tweet ul{list-style:none; padding:0; margin:0 0 .75em}
+.tweet li{position:relative; padding-left:20px; margin:.35em 0}
+.tweet li::before{content:""; position:absolute; left:4px; top:.62em; width:7px; height:7px; background:var(--red); border-radius:50%}
+.tweet .num{font-variant-numeric:tabular-nums}
+.reply-q{border-style:dashed}
+.reply-q .avatar{background:var(--rule); color:var(--ink)}
+
+.note{font-family:var(--serif); font-size:1rem; line-height:1.62; background:var(--note); border-left:3px solid var(--navy); padding:18px 22px 20px; align-self:start}
+.note h3{font:700 1.08rem/1.3 var(--serif); margin:0 0 6px}
+.note p{margin:0 0 .8em}
+.cite{font-size:.94rem; margin:0 0 12px}
+.cite + .cite{margin-top:-4px}
+.facts{display:flex; flex-wrap:wrap; gap:4px 16px; font:400 .84rem/1.4 var(--sans); margin:0 0 14px; padding:0; list-style:none}
+.facts b{font-weight:700}
+.checks{list-style:none; padding:0; margin:14px 0 0}
+.checks li{margin:0 0 12px}
+.checks li:last-child{margin-bottom:0}
+.v{display:inline-block; font:700 .73rem/1 var(--sans); padding:5px 9px; border-radius:999px; margin-right:8px; vertical-align:2px; white-space:nowrap}
+.v-ok{background:var(--chip-bg); color:var(--chip-fg)}
+.v-cav{background:var(--amber-bg); color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber)}
+.v-over{background:var(--red); color:var(--paper)}
+.v-op{color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pdf{display:inline-block; font:700 .74rem/1 var(--sans); padding:4px 7px; border-radius:4px; background:var(--paper); color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy); text-decoration:none; vertical-align:1px; white-space:nowrap}
+.pdf:hover{background:var(--navy); color:var(--paper)}
+.vkey{display:flex; flex-wrap:wrap; gap:8px 4px; margin:4px 0 2px}
+
+.chart{margin:12px 0 6px; font-family:var(--sans)}
+.chart-title{font-weight:700; font-size:.86rem; margin:0 0 8px}
+.barrow{margin:0 0 11px}
+.barlabel{font-size:.8rem; margin:0 0 4px; display:flex; justify-content:space-between; gap:8px}
+.barlabel b{font-weight:700}
+.bar{display:flex; height:30px; border-radius:3px; overflow:hidden}
+.seg{display:flex; align-items:center; padding:0 7px; font-weight:700; font-size:.76rem; white-space:nowrap; overflow:hidden; font-variant-numeric:tabular-nums; min-width:0}
+.seg.lad{background:var(--lad); color:var(--on-lad)}
+.seg.rca{background:var(--rca); color:var(--on-rca)}
+.seg.lcx{background:var(--lcx); color:var(--on-lcx)}
+.seg.oth{background:var(--other); color:var(--on-other)}
+.seg.prox{background:var(--prox); color:var(--on-prox)}
+.seg.mid{background:var(--mid); color:var(--on-mid)}
+.seg.dist{background:var(--dist); color:var(--on-dist)}
+.seg.s1{background:var(--dist); color:var(--on-dist)}
+.seg.s2{background:var(--mid); color:var(--on-mid)}
+.seg.s3{background:var(--prox); color:var(--on-prox)}
+.legend{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.78rem; margin:4px 0 0}
+.legend span::before{content:""; display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:-1px; background:var(--c)}
+.chartsvg{display:block; width:100%; height:auto}
+.chartsvg .t{font:500 11px var(--sans); fill:var(--ink)}
+.chartsvg .tb{font:700 11px var(--sans); fill:var(--ink)}
+.chartsvg .ax{stroke:var(--ink); stroke-width:1.2}
+.chartsvg .grid{stroke:var(--rule); stroke-width:1}
+.chartsvg .shade{fill:var(--paper)}
+.chartsvg .lca{fill:var(--lad)}
+.chartsvg .rca{fill:var(--rca)}
+.chartsvg .box{fill:var(--paper); stroke:var(--navy); stroke-width:1.5}
+.chartsvg .med{stroke:var(--navy); stroke-width:3.5}
+.chartsvg .cut{stroke:var(--ink); stroke-width:1; stroke-dasharray:3 3}
+.chartsvg .dev{fill:var(--red)}
+.mini{width:100%; border-collapse:collapse; font:400 .84rem/1.4 var(--sans); font-variant-numeric:tabular-nums; margin:8px 0 4px}
+.mini th{text-align:left; font-weight:700; border-bottom:2px solid var(--ink); padding:6px 10px 6px 0; vertical-align:bottom}
+.mini td{border-bottom:1px solid var(--rule); padding:6px 10px 6px 0}
+.mini tr.all td{font-weight:700}
+.mini-cap{font:400 .78rem/1.4 var(--sans); margin:0 0 10px}
+
+.section{max-width:1200px; margin:0 auto; padding:52px 24px 24px}
+.section h2{font:600 clamp(1.7rem,3vw,2.3rem)/1.1 var(--serif); margin:0 0 10px}
+.section .intro{max-width:68ch; font-family:var(--serif); font-size:1.08rem; margin:0 0 22px}
+.table-wrap{overflow-x:auto; border-top:2px solid var(--ink); -webkit-overflow-scrolling:touch}
+.audit{width:100%; min-width:860px; border-collapse:collapse; font-size:.92rem; line-height:1.45}
+.audit th{text-align:left; font-weight:700; padding:12px 16px 10px 0; border-bottom:1px solid var(--ink); vertical-align:bottom}
+.audit td{padding:12px 16px 12px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+.audit td:first-child{font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+.audit td:last-child{white-space:nowrap}
+.audit .sub{display:block; font-size:.82rem; margin-top:4px; white-space:normal; max-width:26ch}
+
+.refs{list-style:none; padding:0; margin:0}
+.refs li{display:grid; grid-template-columns:84px minmax(0,1fr); gap:18px; padding:16px 0; border-top:1px solid var(--rule)}
+.refs .fname{font:700 1.05rem var(--sans); color:var(--navy)}
+.refs p{margin:0 0 4px; font-family:var(--serif)}
+.refs .use{font:400 .86rem/1.45 var(--sans)}
+.foot{max-width:1200px; margin:0 auto; padding:26px 24px 60px; font:400 .86rem/1.5 var(--sans)}
+.foot p{max-width:80ch; margin:0 0 8px}
+
+body.notes-off .note{display:none}
+body.notes-off .row{grid-template-columns:minmax(0,680px)}
+
+@media (max-width:900px){
+  .row{grid-template-columns:minmax(0,1fr); gap:12px}
+  .row::before{display:none}
+  .byline .files{margin-left:0}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .brand{display:none}
+  .topbar-inner{padding:8px 14px; gap:10px}
+  .toggle .lbl{display:none}
+  .hero{padding:36px 16px 12px}
+  .thread,.section,.foot{padding-left:16px; padding-right:16px}
+  .tweet{padding:16px 16px 18px}
+  .note{padding:16px 16px 18px}
+  .refs li{grid-template-columns:minmax(0,1fr); gap:6px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .fx .overlay{animation:none}
+  .toggle .sw,.toggle .sw::after{transition:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-inner">
+    <div class="brand">Culprit lesion reference</div>
+    <div class="jump">
+      <a href="#t1">1</a><a href="#t2">2</a><a href="#t3">3</a><a href="#t4">4</a><a href="#t5">5</a><a href="#t6">6</a><a href="#t7">7</a><a href="#t8">8</a><a href="#reply">Reply</a><a href="#audit">Claim audit</a><a href="#sources">Sources</a>
+    </div>
+    <button class="toggle" id="toggleNotes" type="button" aria-pressed="true" aria-controls="thread">
+      <span class="lbl">Margin notes</span><span class="sw" aria-hidden="true"></span>
+    </button>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Culprit lesion size and location in occlusion MI</h1>
+  <p class="deck">A reference thread by Salman Arain, MD, re-checked line by line against the five papers it cites. The tweets appear as posted; the margin notes add the source data, redo the arithmetic, and mark where the evidence is thinner than the wording.</p>
+  <div class="byline">
+    <div class="avatar" aria-hidden="true">SA</div>
+    <div class="who"><b>Thread by Salman Arain, MD</b><span>@realarainmd</span></div>
+    <div class="files" aria-label="Source files">
+      <a class="pdf" href="#src-2">2.pdf</a><a class="pdf" href="#src-3a">3a.pdf</a><a class="pdf" href="#src-3b">3b.pdf</a><a class="pdf" href="#src-4">4.pdf</a><a class="pdf" href="#src-5">5.pdf</a>
+    </div>
+  </div>
+
+  <figure class="hero-fig">
+    <div class="fig-scroll">
+      <svg class="fx" viewBox="0 0 900 300" role="img" aria-labelledby="figT figD">
+        <title id="figT">Schematic of a typical STEMI culprit lesion</title>
+        <desc id="figD">Angiographic-style drawing. A guide catheter engages the ostium of a contrast-filled vessel about 3 mm wide. A side branch leaves the proximal segment, and the vessel occludes abruptly about 20 mm further on, in the mid segment. The distal bed beyond the occlusion is not opacified and is drawn as a dashed outline.</desc>
+        <defs>
+          <radialGradient id="field" cx="46%" cy="50%" r="72%">
+            <stop offset="0" style="stop-color:var(--field-0)"/>
+            <stop offset="1" style="stop-color:var(--field-1)"/>
+          </radialGradient>
+        </defs>
+        <rect width="900" height="300" rx="18" fill="url(#field)"/>
+        <path class="aorta" d="M0,0 H48 Q112,150 48,300 H0 Z"/>
+        <text class="t" x="10" y="30">aorta</text>
+        <path class="branch" stroke-width="12" d="M230,148 C252,112 282,88 334,64"/>
+        <path class="branch" stroke-width="7" d="M112,160 C118,184 126,200 142,216"/>
+        <path class="lumen" d="M78,137 C190,128 300,150 385,147 Q404,151 420,160 Q404,169 385,172 C300,176 190,164 78,163 Z"/>
+        <path class="cath" d="M-10,238 C30,228 52,170 86,152"/>
+        <path class="cath-in" d="M-10,238 C30,228 52,170 86,152"/>
+        <text class="t" x="10" y="288">guide catheter</text>
+        <path class="ghost" d="M426,149 C540,143 690,165 860,170"/>
+        <path class="ghost" d="M426,171 C540,167 690,189 860,192"/>
+        <g class="overlay">
+          <path class="cal" d="M141,134.9 H159 M150,134.9 V164.6 M141,164.6 H159"/>
+          <g class="kb"><circle cx="150" cy="99" r="11"/><text x="150" y="103" text-anchor="middle">A</text></g>
+          <text class="ts" x="150" y="126" text-anchor="middle">3.1 mm</text>
+          <text class="t" x="346" y="62">side branch ≥ 1 mm</text>
+          <circle class="culprit" cx="408" cy="160" r="25"/>
+          <path class="culprit" stroke-width="3" d="M390,148.5 Q410,152 421,160 Q410,168 390,171.5"/>
+          <g class="kb red"><circle cx="408" cy="118" r="11"/><text x="408" y="122" text-anchor="middle">B</text></g>
+          <text class="tr" x="426" y="123">culprit</text>
+          <path class="cal" d="M230,194 V206 M230,200 H420 M420,194 V206"/>
+          <g class="kb"><circle cx="292" cy="222" r="11"/><text x="292" y="226" text-anchor="middle">C</text></g>
+          <text class="ts" x="309" y="227">≤ 20 mm from branch</text>
+          <path class="cal" d="M78,242 H860 M78,234 V250 M300,234 V250 M600,234 V250 M860,234 V250"/>
+          <path class="cal-strong" d="M80,242 H598"/>
+          <g class="kb"><circle cx="96" cy="266" r="11"/><text x="96" y="270" text-anchor="middle">D</text></g>
+          <text class="t" x="200" y="270" text-anchor="middle">proximal</text>
+          <text class="t" x="450" y="270" text-anchor="middle">mid</text>
+          <text class="t" x="730" y="270" text-anchor="middle">distal</text>
+          <g class="kb"><circle cx="600" cy="126" r="11"/><text x="600" y="130" text-anchor="middle">E</text></g>
+          <text class="t" x="616" y="131">distal bed not opacified</text>
+          <path class="cal" d="M760,286 H857 M760,281 V291 M857,281 V291"/>
+          <text class="t" x="808" y="278" text-anchor="middle">10 mm</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <div class="keys">
+        <div class="key">
+          <h2><span class="kbadge">A</span>Diameter</h2>
+          <span class="big">3.1 mm</span>
+          <p>Median culprit-vessel diameter (IQR 2.7–3.6); 83% are 2.5 mm or larger.</p>
+          <a class="pdf" href="#src-2">2.pdf</a>
+        </div>
+        <div class="key">
+          <h2><span class="kbadge red">B</span>Artery</h2>
+          <div class="bar" style="height:26px;margin:4px 0 8px" aria-label="LAD 45%, RCA 38%, LCx 14%, other 3%">
+            <div class="seg lad" style="width:44.9%">LAD 45</div><div class="seg rca" style="width:38.4%">RCA 38</div><div class="seg lcx" style="width:14%">14</div><div class="seg oth" style="width:2.8%"></div>
+          </div>
+          <p>Share of 1,533 STEMI culprits; SWEDEHEART gives 46, 40 and 14% in 29,832.</p>
+          <a class="pdf" href="#src-3a">3a.pdf</a> <a class="pdf" href="#src-3b">3b.pdf</a>
+        </div>
+        <div class="key">
+          <h2><span class="kbadge">C</span>Branch</h2>
+          <span class="big">79%</span>
+          <p>of culprits lie within 20 mm distal to a branch ≥1 mm; much closer in the left system than the RCA.</p>
+          <a class="pdf" href="#src-5">5.pdf</a>
+        </div>
+        <div class="key">
+          <h2><span class="kbadge">D</span>Segment</h2>
+          <span class="big">79–91%</span>
+          <p>proximal or mid: 79% by OCT (n=95), 88–91% in the larger angiographic series.</p>
+          <a class="pdf" href="#src-4">4.pdf</a> <a class="pdf" href="#src-3a">3a.pdf</a> <a class="pdf" href="#src-2">2.pdf</a>
+        </div>
+        <div class="key">
+          <h2><span class="kbadge">E</span>Distal bed</h2>
+          <p>Size from the proximal reference. The underfilled distal vessel usually looks smaller than it is.</p>
+          <span class="v v-op">Expert opinion</span>
+        </div>
+      </div>
+      <p class="figcap">The typical STEMI culprit, drawn as an angiographic schematic. Branch-to-culprit distance and diameter share the 10 mm scale bar; everything else is illustrative.</p>
+    </figcaption>
+  </figure>
+</header>
+
+<main class="thread" id="thread">
+  <div class="thread-head">
+    <h2>The thread, with margin notes</h2>
+    <p>File names match the tweet numbers. Minor typos in the tweets are corrected.</p>
+  </div>
+
+  <section class="row" id="t1">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">1/8</div></div>
+      <p class="lead">Culprit Lesion Size + Location in OMI: A Reference</p>
+      <p>What is the typical size of the coronary artery occluded in an OMI? And where are the culprit lesions located?</p>
+      <p>Here are some useful numbers to keep in mind when sizing stents, particularly when IVI isn’t available.</p>
+    </article>
+    <aside class="note">
+      <h3>How to read the notes</h3>
+      <p>Each note pairs a tweet with the paper it cites, recomputes the numbers from that paper’s tables, and grades the wording:</p>
+      <div class="vkey"><span class="v v-ok">Matches source</span><span class="v v-cav">Matches, with caveats</span><span class="v v-over">Overstated</span><span class="v v-op">Expert opinion</span></div>
+      <ul class="checks">
+        <li><span class="v v-cav">Framing</span>The thread speaks of OMI, but all five sources enrolled ECG-defined STEMI. That matters most for the circumflex: the Leiden paper <a class="pdf" href="#src-3a">3a.pdf</a> notes that only about a third of LCx occlusions produce ST elevation, so STEMI cohorts undercount LCx culprits. Read the vessel shares below as STEMI shares.</li>
+        <li><span class="v v-op">Scope</span>None of the five papers compares stent sizing with and without intravascular imaging (IVI). They describe anatomy, not technique.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row" id="t2">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">2/8</div></div>
+      <p class="lead">Vessel Diameter: The culprit vessel is usually ~3 mm.</p>
+      <p>From a contemporary cohort of 516 first-time STEMIs:</p>
+      <ul class="num">
+        <li>Median culprit dia.: 3.1 mm</li>
+        <li>IQR: 2.7–3.6 mm</li>
+        <li>&lt;2.5 mm: 17%</li>
+        <li>2.5–3.5 mm: 53%</li>
+        <li>&gt;3.5 mm: 30%</li>
+      </ul>
+      <p>Upshot: 83% are ≥2.5 mm.</p>
+    </article>
+    <aside class="note">
+      <h3>Innsbruck MARINA-STEMI cohort <a class="pdf" href="#src-2">2.pdf</a></h3>
+      <p class="cite">Lechner I, Reindl M, Tiller C, et al. <em>J Am Heart Assoc</em> 2024;13:e033102.</p>
+      <ul class="facts">
+        <li><b>n</b> 516 first STEMIs, primary PCI within 24 h</li>
+        <li><b>Years</b> 2016–2022, single centre</li>
+        <li><b>Method</b> catheter-calibrated QCA, end-diastole, widest diameter of the culprit segment</li>
+      </ul>
+      <div class="chart">
+        <div class="chart-title">Culprit-vessel diameter groups</div>
+        <div class="bar" aria-label="Under 2.5 mm 17%, 2.5 to 3.5 mm 53%, over 3.5 mm 30%">
+          <div class="seg s1" style="width:17%">&lt;2.5 mm 17%</div><div class="seg s2" style="width:53%">2.5–3.5 mm 53%</div><div class="seg s3" style="width:30%">&gt;3.5 mm 30%</div>
+        </div>
+        <svg class="chartsvg" viewBox="0 0 420 126" role="img" aria-label="Vessel diameter median 3.1 mm with interquartile range 2.7 to 3.6 mm; implanted stent median 3.5 mm and post-dilation balloon median 3.6 mm" style="margin-top:12px">
+          <text class="t" x="66" y="12" text-anchor="middle">&lt;2.5</text>
+          <text class="t" x="174" y="12" text-anchor="middle">2.5–3.5</text>
+          <text class="t" x="318" y="12" text-anchor="middle">&gt;3.5</text>
+          <line class="cut" x1="102" y1="18" x2="102" y2="96"/>
+          <line class="cut" x1="246" y1="18" x2="246" y2="96"/>
+          <rect class="box" x="130.8" y="44" width="129.6" height="26" rx="2"/>
+          <line class="med" x1="188.4" y1="44" x2="188.4" y2="70"/>
+          <path class="dev" d="M246,20 L252,26 L246,32 L240,26 Z"/>
+          <path class="dev" d="M260.4,20 L266.4,32 L254.4,32 Z"/>
+          <text class="tb" x="236" y="30" text-anchor="end">stent 3.5</text>
+          <text class="tb" x="270" y="30">post-dil 3.6</text>
+          <text class="t" x="195.6" y="85" text-anchor="middle">vessel: median 3.1, IQR 2.7–3.6</text>
+          <line class="ax" x1="30" y1="96" x2="390" y2="96"/>
+          <line class="ax" x1="30" y1="96" x2="30" y2="101"/><text class="t" x="30" y="114" text-anchor="middle">2.0</text>
+          <line class="ax" x1="102" y1="96" x2="102" y2="101"/><text class="t" x="102" y="114" text-anchor="middle">2.5</text>
+          <line class="ax" x1="174" y1="96" x2="174" y2="101"/><text class="t" x="174" y="114" text-anchor="middle">3.0</text>
+          <line class="ax" x1="246" y1="96" x2="246" y2="101"/><text class="t" x="246" y="114" text-anchor="middle">3.5</text>
+          <line class="ax" x1="318" y1="96" x2="318" y2="101"/><text class="t" x="318" y="114" text-anchor="middle">4.0</text>
+          <line class="ax" x1="390" y1="96" x2="390" y2="101"/><text class="t" x="390" y="114" text-anchor="middle">4.5 mm</text>
+        </svg>
+        <div class="legend"><span style="--c:var(--navy)">Culprit vessel, median and IQR</span><span style="--c:var(--red)">Device medians (stent, post-dilation balloon)</span></div>
+      </div>
+      <ul class="checks">
+        <li><span class="v v-ok">Matches source</span>Median 3.1 mm (IQR 2.7–3.6); 88, 274 and 154 patients, i.e. 17, 53 and 30%; 83% at 2.5 mm or above.</li>
+        <li><span class="v v-cav">Caveat</span>The measurement is the <em>widest</em> diameter within the culprit segment, not an interpolated reference at the lesion, so it runs slightly high compared with conventional QCA reference diameters.</li>
+        <li><span class="v v-cav">Caveat</span>Nonconsecutive, CMR-eligible patients (Killip ≥3 at imaging, eGFR &lt;30 and prior MI or PCI excluded); single centre; all White; 18% women. Vessels were smaller in women, with lower body surface area, and in diabetes, so the distribution shifts left in those groups.</li>
+        <li><span class="v v-ok">Cross-check</span>Operators implanted a median 3.5 mm stent and post-dilated to 3.6 mm in vessels with a median of 3.1 mm: roughly 0.4–0.5 mm above the measured size, in line with the heuristic in tweet 8.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row" id="t3">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">3/8</div></div>
+      <p class="lead">Location By Major Epicardial</p>
+      <p>In 1,533 STEMIs treated with primary PCI:</p>
+      <ul class="num">
+        <li>LAD: 45%</li>
+        <li>RCA: 38%</li>
+        <li>LCx: 14%</li>
+      </ul>
+      <p>The remaining ~3% were other vessels, e.g. bypass grafts.</p>
+      <p>Plaque rupture was more likely to occur in the proximal LAD and RCA.</p>
+      <p>A large contemporary cohort similarly found LAD ~46%, RCA ~40%, LCx ~14%.</p>
+    </article>
+    <aside class="note">
+      <h3>Leiden and SWEDEHEART <a class="pdf" href="#src-3a">3a.pdf</a> <a class="pdf" href="#src-3b">3b.pdf</a></h3>
+      <p class="cite">Antoni ML, Yiu KH, Atary JZ, et al. <em>Coron Artery Dis</em> 2011;22:533–536.</p>
+      <p class="cite">Entezarjou A, Mohammad MA, Andell P, Koul S. <em>Open Heart</em> 2018;5:e000852.</p>
+      <ul class="facts">
+        <li><b>3a</b> 1,533 consecutive STEMIs, MISSION! registry, visual ACC/AHA segments</li>
+        <li><b>3b</b> 29,832 first-event STEMIs, 2003–2014, SCAAR and RIKS-HIA</li>
+      </ul>
+      <div class="chart">
+        <div class="chart-title">Culprit artery, % of each cohort</div>
+        <div class="barrow">
+          <div class="barlabel"><b>Leiden, n=1,533</b><span>other 2.8%</span></div>
+          <div class="bar"><div class="seg lad" style="width:44.9%">LAD 44.9</div><div class="seg rca" style="width:38.4%">RCA 38.4</div><div class="seg lcx" style="width:14%">14.0</div><div class="seg oth" style="width:2.8%"></div></div>
+        </div>
+        <div class="barrow">
+          <div class="barlabel"><b>SWEDEHEART, n=29,832</b><span>LM, grafts excluded</span></div>
+          <div class="bar"><div class="seg lad" style="width:46%">LAD 46.0</div><div class="seg rca" style="width:39.9%">RCA 39.9</div><div class="seg lcx" style="width:14.1%">14.1</div></div>
+        </div>
+        <div class="barrow">
+          <div class="barlabel"><b>Innsbruck, n=516 (2.pdf)</b><span>other 0.8%</span></div>
+          <div class="bar"><div class="seg lad" style="width:43.8%">LAD 43.8</div><div class="seg rca" style="width:39.7%">RCA 39.7</div><div class="seg lcx" style="width:15.7%">15.7</div><div class="seg oth" style="width:0.8%"></div></div>
+        </div>
+        <div class="legend"><span style="--c:var(--lad)">LAD</span><span style="--c:var(--rca)">RCA</span><span style="--c:var(--lcx)">LCx</span><span style="--c:var(--other)">Left main, ramus, graft</span></div>
+      </div>
+      <ul class="checks">
+        <li><span class="v v-ok">Matches source</span>688, 588 and 214 of 1,533. The remaining 43 (2.8%) are left main 16, ramus 15 and grafts 12. The paper’s text says 668 LAD cases; its table says 688, which is the figure that sums to 1,533.</li>
+        <li><span class="v v-cav">Caveat</span>SWEDEHEART’s 46/40/14 is a three-vessel split by construction: left main and graft culprits, prior MI, PCI or CABG, and pre-PCI lysis were excluded, so the denominators differ from Leiden’s.</li>
+        <li><span class="v v-over">Overstated</span>“Plaque rupture was more likely…” repeats the Leiden conclusion, but angiography gives location, not mechanism; rupture was never imaged. In the OCT cohort of tweet 4, a third of culprits had an intact fibrous cap (32 of 95 versus 63 ruptured).</li>
+        <li><span class="v v-cav">OMI lens</span>The 14% LCx share is a STEMI figure. With LCx occlusions often silent on the ECG, an OMI-defined population would be expected to carry more.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row" id="t4">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">4/8</div></div>
+      <p class="lead">Location Within The Artery</p>
+      <p>An OCT study of STEMI culprit lesions found:</p>
+      <ul class="num">
+        <li>Proximal: ~30%</li>
+        <li>Mid: ~47%</li>
+        <li>Distal: ~22%</li>
+      </ul>
+      <p>So roughly 3/4 of culprits are proximal or mid-vessel.</p>
+    </article>
+    <aside class="note">
+      <h3>OCTAVIA OCT substudy <a class="pdf" href="#src-4">4.pdf</a></h3>
+      <p class="cite">Saia F, Komukai K, Capodanno D, et al. <em>JACC Cardiovasc Imaging</em> 2015;8:566–575.</p>
+      <ul class="facts">
+        <li><b>n</b> 140 STEMIs within 6 h; morphology adjudicated in 97</li>
+        <li><b>Design</b> multicentre, pre-PCI OCT, core laboratory</li>
+      </ul>
+      <div class="chart">
+        <div class="chart-title">Culprit position along the artery, % of lesions</div>
+        <div class="barrow">
+          <div class="barlabel"><b>OCTAVIA, OCT, n=95</b><span>pooled from Table 2</span></div>
+          <div class="bar"><div class="seg prox" style="width:31.6%">Prox 31.6</div><div class="seg mid" style="width:47.4%">Mid 47.4</div><div class="seg dist" style="width:21.1%">Dist 21.1</div></div>
+        </div>
+        <div class="barrow">
+          <div class="barlabel"><b>Leiden, angiography, n=1,393 (3a.pdf)</b><span>main-vessel segments</span></div>
+          <div class="bar"><div class="seg prox" style="width:52.5%">Prox 52.5</div><div class="seg mid" style="width:38.9%">Mid 38.9</div><div class="seg dist" style="width:8.5%">8.5</div></div>
+        </div>
+        <div class="barrow">
+          <div class="barlabel"><b>Innsbruck, angiography, n=483 (2.pdf)</b><span>AHA segments</span></div>
+          <div class="bar"><div class="seg prox" style="width:60.9%">Prox 60.9</div><div class="seg mid" style="width:27.1%">Mid 27.1</div><div class="seg dist" style="width:12%">12.0</div></div>
+        </div>
+        <div class="legend"><span style="--c:var(--prox)">Proximal</span><span style="--c:var(--mid)">Mid</span><span style="--c:var(--dist)">Distal</span></div>
+      </div>
+      <ul class="checks">
+        <li><span class="v v-ok">Matches source</span>Pooling the intact-cap (9, 15, 8) and ruptured-cap (21, 30, 12) groups gives 30, 45 and 20 of 95: 31.6, 47.4 and 21.1%.</li>
+        <li><span class="v v-cav">Caveat</span>The proximal share is far below the two larger angiographic series (53% and 61%, recomputed here from their segment tables with side branches set aside; the Innsbruck circumflex has no mid segment in the AHA scheme). Candidates: small n (95 of 140 enrolled), OCT-driven selection (heavily calcified or tortuous vessels excluded, enrolment only if flow could be restored), and unstated segment boundaries.</li>
+        <li><span class="v v-ok">Conclusion holds</span>“Roughly 3/4” is conservative: proximal or mid is 79% by OCT and 88–91% in the angiographic series.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row" id="t5">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">5/8</div></div>
+      <p class="lead">Impact Of Vessel Anatomy</p>
+      <p>From a QCA study of 385 STEMIs, 79% of culprit lesions were w/i 20 mm of a major bifurcation.</p>
+      <p>Among RCA culprits, 45% were w/i 20 mm of a major curvature.</p>
+    </article>
+    <aside class="note">
+      <h3>Emory NCDR QCA study <a class="pdf" href="#src-5">5.pdf</a></h3>
+      <p class="cite">McDaniel MC, Galbraith EM, Jeroudi AM, et al. <em>Am Heart J</em> 2011;161:508–515.</p>
+      <ul class="facts">
+        <li><b>n</b> 385 of 498 STEMIs, 2006–2008</li>
+        <li><b>Method</b> offline QCA; distance from the distal edge of the nearest proximal branch ≥1 mm</li>
+      </ul>
+      <div class="chart">
+        <div class="chart-title">Distance from the proximal bifurcation, % of culprits per artery group</div>
+        <svg class="chartsvg" viewBox="0 0 420 212" role="img" aria-label="Left coronary culprits: 72, 19, 8, 1, 0 and 0 percent in successive 10 mm bins; right coronary culprits: 38, 26, 17, 15, 3 and 1 percent">
+          <rect class="shade" x="44" y="30" width="122" height="140"/>
+          <line class="grid" x1="44" y1="135" x2="410" y2="135"/>
+          <line class="grid" x1="44" y1="100" x2="410" y2="100"/>
+          <line class="grid" x1="44" y1="65" x2="410" y2="65"/>
+          <line class="grid" x1="44" y1="30" x2="410" y2="30"/>
+          <text class="t" x="38" y="139" text-anchor="end">20</text>
+          <text class="t" x="38" y="104" text-anchor="end">40</text>
+          <text class="t" x="38" y="69" text-anchor="end">60</text>
+          <text class="t" x="38" y="34" text-anchor="end">80%</text>
+          <rect class="lca" x="50.5" y="44" width="22" height="126"/>
+          <rect class="lca" x="111.5" y="136.75" width="22" height="33.25"/>
+          <rect class="lca" x="172.5" y="156" width="22" height="14"/>
+          <rect class="lca" x="233.5" y="168.25" width="22" height="1.75"/>
+          <rect class="rca" x="76.5" y="103.5" width="22" height="66.5"/>
+          <rect class="rca" x="137.5" y="124.5" width="22" height="45.5"/>
+          <rect class="rca" x="198.5" y="140.25" width="22" height="29.75"/>
+          <rect class="rca" x="259.5" y="143.75" width="22" height="26.25"/>
+          <rect class="rca" x="320.5" y="164.75" width="22" height="5.25"/>
+          <rect class="rca" x="381.5" y="168.25" width="22" height="1.75"/>
+          <text class="tb" x="61.5" y="39" text-anchor="middle">72</text>
+          <text class="tb" x="87.5" y="98" text-anchor="middle">38</text>
+          <text class="tb" x="122.5" y="132" text-anchor="middle">19</text>
+          <text class="tb" x="148.5" y="119" text-anchor="middle">26</text>
+          <text class="tb" x="183.5" y="151" text-anchor="middle">8</text>
+          <text class="tb" x="209.5" y="135" text-anchor="middle">17</text>
+          <text class="tb" x="244.5" y="163" text-anchor="middle">1</text>
+          <text class="tb" x="270.5" y="139" text-anchor="middle">15</text>
+          <text class="tb" x="305.5" y="165" text-anchor="middle">0</text>
+          <text class="tb" x="331.5" y="160" text-anchor="middle">3</text>
+          <text class="tb" x="366.5" y="165" text-anchor="middle">0</text>
+          <text class="tb" x="392.5" y="163" text-anchor="middle">1</text>
+          <line class="ax" x1="44" y1="170" x2="410" y2="170"/>
+          <text class="t" x="74.5" y="186" text-anchor="middle">0–10</text>
+          <text class="t" x="135.5" y="186" text-anchor="middle">10–20</text>
+          <text class="t" x="196.5" y="186" text-anchor="middle">20–30</text>
+          <text class="t" x="257.5" y="186" text-anchor="middle">30–40</text>
+          <text class="t" x="318.5" y="186" text-anchor="middle">40–50</text>
+          <text class="t" x="379.5" y="186" text-anchor="middle">50–60</text>
+          <text class="t" x="227" y="204" text-anchor="middle">mm from the proximal bifurcation</text>
+          <rect class="lca" x="250" y="46" width="11" height="11"/><text class="t" x="267" y="55">LCA (LAD, LCx, diagonal)</text>
+          <rect class="rca" x="250" y="64" width="11" height="11"/><text class="t" x="267" y="73">RCA</text>
+          <rect class="shade" x="250" y="82" width="11" height="11" style="stroke:var(--ink);stroke-width:1"/><text class="t" x="267" y="91">≤20 mm: 79% of all</text>
+        </svg>
+      </div>
+      <ul class="checks">
+        <li><span class="v v-ok">Matches source</span>79% within 20 mm (57% within 10 mm); 45% of RCA culprits within 20 mm of the midpoint of a major curvature.</li>
+        <li><span class="v v-ok">Heterogeneity</span>Left-system culprits sit much closer to a branch: 7.4 ± 7.3 versus 17.7 ± 14.8 mm in the RCA; within 10 mm in 72% versus 38%.</li>
+        <li><span class="v v-cav">No base rate</span>“Bifurcation” means any branch ≥1 mm, and left-system culprits had a mean of 2.8 such branches proximal to them. With branches that dense, a randomly placed point would often also fall within 20 mm of one. The study has no reference distribution (random sites or non-culprit plaques), so proximity is shown but excess clustering is not; the authors concede the RCA curvature finding could arise by chance.</li>
+        <li><span class="v v-cav">Measurement</span>Thrombus propagating back to the nearest branch would shorten measured distances. Occluded and patent culprits were similar (10.3 versus 10.9 mm, P=.52), but a non-significant difference is not evidence of equivalence.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row" id="t6">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">6/8</div></div>
+      <p class="lead">Putting It All Together…</p>
+      <p>The “typical” STEMI culprit is usually:</p>
+      <ul>
+        <li>a ~3 mm epicardial coronary,</li>
+        <li>most often the LAD or RCA, and</li>
+        <li>frequently located in the proximal/mid vessel,</li>
+        <li>near a bifurcation or curvature.</li>
+      </ul>
+    </article>
+    <aside class="note">
+      <h3>How the composite holds up</h3>
+      <ul class="checks">
+        <li><span class="v v-ok">About 3 mm</span>Solid for CMR-eligible STEMI, from one single-centre cohort.</li>
+        <li><span class="v v-ok">LAD or RCA</span>Consistent across three cohorts, for STEMI. LCx is undercounted relative to an OMI definition.</li>
+        <li><span class="v v-ok">Proximal or mid</span>Holds and understates: 79–91% depending on method.</li>
+        <li><span class="v v-cav">Near a branch</span>Descriptive. No comparison with how often any point in a branch-dense proximal vessel sits near a branch.</li>
+      </ul>
+      <p style="margin-top:12px">The schematic at the top of the page draws this composite, with each element keyed to its source.</p>
+    </aside>
+  </section>
+
+  <section class="row" id="t7">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">7/8</div></div>
+      <p class="lead">My Tips For Optimal PCI When IVI Is Not Available!</p>
+      <ul>
+        <li>Start with the proximal vessel size</li>
+        <li>Subtract 0.5 mm for any major bifurcation to get the distal vessel size</li>
+        <li>Use NTG generously, after restoring flow</li>
+        <li>Pre-treat the culprit with a balloon, use a puff to confirm full occlusion</li>
+        <li>Use dynamic balloon profile to identify areas that may need further prep</li>
+        <li>Use stent boost to optimize stent geometry (it doesn’t help with size)</li>
+        <li>Post dilate using a balloon sized 1:1 with the proximal vessel (even ostial LAD + LCX!)</li>
+      </ul>
+      <p>And if you use this or a similar scheme, share your results!</p>
+    </article>
+    <aside class="note">
+      <h3>Practice tips, outside the evidence base</h3>
+      <ul class="checks">
+        <li><span class="v v-op">Expert opinion</span>None of the five papers tested a sizing rule, nitroglycerin, balloon pre-treatment, post-dilation or stent enhancement. The references support the anatomy the tips are built on, not the tips themselves.</li>
+        <li><span class="v v-cav">Tapering step</span>A flat 0.5 mm per major bifurcation is a fair average, but under fractal scaling (Finet’s law, parent = 0.678 × sum of the two daughters) the step grows with branch size: a 3.5 mm parent giving off a 2.0 mm branch leaves a main daughter of about 3.2 mm, while a 2.5 mm branch leaves about 2.7 mm.</li>
+        <li><span class="v v-cav">Two anchors</span>Tweet 8 sizes the stent about 0.5 mm above the proximal reference; this tweet post-dilates 1:1 with the proximal reference. Both can be right if the stent is chosen for the lesion segment and the 1:1 balloon for the proximal edge, but as written the anchors differ.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row" id="t8">
+    <article class="tweet">
+      <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div><div class="tw-count">8/8</div></div>
+      <p>A good question with a nuanced answer. For those who don’t have or can’t use IVI, here’s a practical guide:</p>
+      <ul>
+        <li>Most OMIs involve vessels ≥2.75 mm, so that is a reasonable minimum stent size.</li>
+        <li>Size the stent ~0.5 mm larger than the vessel dia. proximal to the occlusion. The vessel has enough compliance to accommodate it without disruption.</li>
+        <li>Unless thrombus burden is high, post-dilate routinely.</li>
+        <li>With high thrombus burden, consider aspiration. Or stent using the sizing guide above and bring the patient back in 24–48 hrs. Give plenty of NTG!</li>
+      </ul>
+      <p>Stent boost can help, but its reference is the stent itself, not the surrounding artery.</p>
+      <p>Upshot: stent optimization can be done without IVI.</p>
+      <p>The essential teaching here is that DES implanted for STEMI frequently need to be optimized.</p>
+    </article>
+    <aside class="note">
+      <h3>What the Innsbruck data add <a class="pdf" href="#src-2">2.pdf</a></h3>
+      <table class="mini">
+        <thead><tr><th>Culprit vessel</th><th>n</th><th>Stent</th><th>Post-dilation</th></tr></thead>
+        <tbody>
+          <tr><td>&lt;2.5 mm</td><td>88</td><td>3.0 (2.8–3.0)</td><td>3.1 (2.8–3.4)</td></tr>
+          <tr><td>2.5–3.5 mm</td><td>274</td><td>3.0 (3.0–3.5)</td><td>3.5 (3.2–3.8)</td></tr>
+          <tr><td>&gt;3.5 mm</td><td>154</td><td>3.5 (3.5–4.0)</td><td>3.9 (3.6–4.3)</td></tr>
+          <tr class="all"><td>All</td><td>516</td><td>3.5 (3.0–3.5)</td><td>3.6 (3.2–4.0)</td></tr>
+        </tbody>
+      </table>
+      <p class="mini-cap">Medians (IQR), mm, from the source’s baseline table.</p>
+      <ul class="checks">
+        <li><span class="v v-cav">≥2.75 mm</span>The lower quartile of culprit-vessel size is 2.7 mm, so roughly three quarters are at least 2.7 mm. The share at 2.75 mm or above is not reported.</li>
+        <li><span class="v v-op">+0.5 mm sizing</span>Not tested. Descriptively, Innsbruck operators already sized devices about 0.4–0.5 mm above the measured vessel (table above); outcomes by sizing were not reported.</li>
+        <li><span class="v v-cav">Post-dilation</span>Routine post-dilation in STEMI is debated because of the distal-embolization trade-off. The same cohort found no association between vessel size and microvascular obstruction (49, 60, 60% across size groups, P=0.17) or intramyocardial haemorrhage (28, 35, 39%, P=0.26), but it did not study post-dilation.</li>
+        <li><span class="v v-op">Staged re-look</span>Returning at 24–48 h to optimise is not addressed by any of the five sources.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="row end" id="reply">
+    <div class="stack">
+      <article class="tweet reply-q">
+        <div class="tw-head"><div class="avatar" aria-hidden="true">Q</div><div><div class="tw-name">Reply to the thread</div><div class="tw-handle">question from a reader</div></div></div>
+        <p>Sizing using proximal to the occlusion or distal??</p>
+      </article>
+      <article class="tweet">
+        <div class="tw-head"><div class="avatar" aria-hidden="true">SA</div><div><div class="tw-name">Salman Arain, MD</div><div class="tw-handle">@realarainmd</div></div></div>
+        <p class="lead">Always proximal.</p>
+        <p>The distal artery usually vasoconstricts in response to the low inflow pressure. It is almost always larger than it appears to be.</p>
+        <p>If the proximal artery appears to be smaller in diameter than the distal segment, then it is likely diseased. And needs to be prepped.</p>
+      </article>
+    </div>
+    <aside class="note">
+      <h3>A physiological argument</h3>
+      <ul class="checks">
+        <li><span class="v v-op">Expert opinion</span>Not examined in the cited sources. It fits the familiar observation that angiography underestimates the distal vessel in low-flow states, through underfilling and vasoconstriction, which is why the schematic at the top draws the distal bed as an unopacified outline (E).</li>
+        <li><span class="v v-ok">Corollary</span>The second half of the reply is a useful check: a proximal reference that looks smaller than the distal segment points to diffuse proximal disease rather than true tapering.</li>
+      </ul>
+    </aside>
+  </section>
+</main>
+
+<section class="section" id="audit">
+  <h2>Claim audit</h2>
+  <p class="intro">Every numerical claim in the thread, set against what its source reports. Recomputed figures come from the source tables, not the abstracts.</p>
+  <div class="table-wrap">
+    <table class="audit">
+      <thead><tr><th>Tweet</th><th>Claim</th><th>What the source reports</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>1–8</td><td>Framed as OMI</td><td>All five sources enrolled ECG-defined STEMI; LCx occlusions without ST elevation are missing</td><td><span class="v v-cav">Matches, with caveats</span></td></tr>
+        <tr><td>2</td><td>Median 3.1 mm, IQR 2.7–3.6</td><td>Median 3.1 (2.7–3.6) mm, n=516 <a class="pdf" href="#src-2">2.pdf</a></td><td><span class="v v-ok">Matches source</span></td></tr>
+        <tr><td>2</td><td>17 / 53 / 30% by size group; 83% ≥2.5 mm</td><td>88 / 274 / 154 patients; measured as the widest diameter of the culprit segment</td><td><span class="v v-ok">Matches source</span></td></tr>
+        <tr><td>3</td><td>LAD 45%, RCA 38%, LCx 14%, ~3% other</td><td>688 / 588 / 214 of 1,533; left main 16, ramus 15, grafts 12 (2.8%) <a class="pdf" href="#src-3a">3a.pdf</a></td><td><span class="v v-ok">Matches source</span><span class="sub">Paper’s text says 668 LAD; the table’s 688 is the consistent figure</span></td></tr>
+        <tr><td>3</td><td>Plaque rupture more likely in the proximal LAD and RCA</td><td>Location is angiographic; rupture was not imaged. OCT elsewhere shows a third with intact caps</td><td><span class="v v-over">Overstated</span></td></tr>
+        <tr><td>3</td><td>LAD ~46%, RCA ~40%, LCx ~14%</td><td>13,711 / 11,909 / 4,212 of 29,832; left main and graft culprits excluded by design <a class="pdf" href="#src-3b">3b.pdf</a></td><td><span class="v v-cav">Matches, with caveats</span></td></tr>
+        <tr><td>4</td><td>Proximal ~30%, mid ~47%, distal ~22%</td><td>Pooled n=95: 31.6 / 47.4 / 21.1% <a class="pdf" href="#src-4">4.pdf</a>; angiographic series give 53–61% proximal</td><td><span class="v v-cav">Matches, with caveats</span></td></tr>
+        <tr><td>4</td><td>Roughly 3/4 proximal or mid</td><td>79% (OCT) to 88–91% (angiography)</td><td><span class="v v-ok">Matches source</span><span class="sub">Conservative</span></td></tr>
+        <tr><td>5</td><td>79% within 20 mm of a major bifurcation</td><td>79% within 20 mm (57% within 10 mm) of any branch ≥1 mm, n=385 <a class="pdf" href="#src-5">5.pdf</a></td><td><span class="v v-cav">Matches, with caveats</span><span class="sub">No base-rate comparator</span></td></tr>
+        <tr><td>5</td><td>45% of RCA culprits within 20 mm of a major curvature</td><td>45%; the authors note the finding may arise by chance</td><td><span class="v v-cav">Matches, with caveats</span></td></tr>
+        <tr><td>8</td><td>Most OMIs involve vessels ≥2.75 mm</td><td>Lower quartile 2.7 mm, so about three quarters ≥2.7 mm; ≥2.75 not reported</td><td><span class="v v-cav">Matches, with caveats</span></td></tr>
+        <tr><td>8</td><td>Stent about 0.5 mm above the proximal vessel</td><td>Not tested; descriptively, 3.5 mm stents and 3.6 mm post-dilation in 3.1 mm vessels</td><td><span class="v v-op">Expert opinion</span></td></tr>
+        <tr><td>7–8</td><td>NTG, balloon pre-treatment, 1:1 post-dilation, staged re-look, stent enhancement</td><td>Not addressed by any cited source</td><td><span class="v v-op">Expert opinion</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="sources">
+  <h2>Sources</h2>
+  <p class="intro">File names follow the tweet that cites each paper.</p>
+  <ol class="refs">
+    <li id="src-2"><div class="fname">2.pdf</div><div>
+      <p>Lechner I, Reindl M, Tiller C, et al. Culprit lesion vessel size and risk of reperfusion injury in ST-segment elevation myocardial infarction: a cardiac magnetic resonance imaging study. <em>J Am Heart Assoc</em> 2024;13:e033102. <a href="https://doi.org/10.1161/JAHA.123.033102">doi:10.1161/JAHA.123.033102</a></p>
+      <div class="use">Tweets 2 and 8. MARINA-STEMI (NCT04113356), Innsbruck, 516 first STEMIs with CMR at a median of 4 days.</div></div></li>
+    <li id="src-3a"><div class="fname">3a.pdf</div><div>
+      <p>Antoni ML, Yiu KH, Atary JZ, et al. Distribution of culprit lesions in patients with ST-segment elevation acute myocardial infarction treated with primary percutaneous coronary intervention. <em>Coron Artery Dis</em> 2011;22:533–536. <a href="https://doi.org/10.1097/MCA.0b013e32834c7552">doi:10.1097/MCA.0b013e32834c7552</a></p>
+      <div class="use">Tweet 3. Leiden MISSION! registry, 1,533 consecutive STEMIs.</div></div></li>
+    <li id="src-3b"><div class="fname">3b.pdf</div><div>
+      <p>Entezarjou A, Mohammad MA, Andell P, Koul S. Culprit vessel: impact on short-term and long-term prognosis in patients with ST-elevation myocardial infarction. <em>Open Heart</em> 2018;5:e000852. <a href="https://doi.org/10.1136/openhrt-2018-000852">doi:10.1136/openhrt-2018-000852</a></p>
+      <div class="use">Tweet 3. SWEDEHEART, 29,832 first-event STEMIs, 2003–2014.</div></div></li>
+    <li id="src-4"><div class="fname">4.pdf</div><div>
+      <p>Saia F, Komukai K, Capodanno D, et al. Eroded versus ruptured plaques at the culprit site of STEMI: in vivo pathophysiological features and response to primary PCI. <em>JACC Cardiovasc Imaging</em> 2015;8:566–575. <a href="https://doi.org/10.1016/j.jcmg.2015.01.018">doi:10.1016/j.jcmg.2015.01.018</a></p>
+      <div class="use">Tweet 4. OCTAVIA (NCT01377207), pre-specified OCT analysis, 97 adjudicated culprits.</div></div></li>
+    <li id="src-5"><div class="fname">5.pdf</div><div>
+      <p>McDaniel MC, Galbraith EM, Jeroudi AM, et al. Localization of culprit lesions in coronary arteries of patients with ST-segment elevation myocardial infarctions: relation to bifurcations and curvatures. <em>Am Heart J</em> 2011;161:508–515. <a href="https://doi.org/10.1016/j.ahj.2010.11.005">doi:10.1016/j.ahj.2010.11.005</a></p>
+      <div class="use">Tweet 5. Emory contribution to NCDR, 385 STEMIs with offline QCA.</div></div></li>
+    <li><div class="fname">Note</div><div>
+      <p>Finet G, Gilard M, Perrenot B, et al. Fractal geometry of arterial coronary bifurcations: a quantitative coronary angiography and intravascular ultrasound analysis. <em>EuroIntervention</em> 2008;3:490–498.</p>
+      <div class="use">Not cited in the thread; used only in the margin note to tweet 7.</div></div></li>
+  </ol>
+</section>
+
+<footer class="foot">
+  <p>Thread text by Salman Arain, MD (@realarainmd), reproduced for educational reference with minor typo fixes. Charts are original renderings of data reported in the cited papers.</p>
+  <p>Educational material; not a substitute for intravascular imaging or clinical judgement.</p>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('toggleNotes');
+  function apply(on){
+    document.body.classList.toggle('notes-off',!on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+  }
+  var saved=null;
+  try{saved=localStorage.getItem('culprit-notes');}catch(e){}
+  apply(saved!=='off');
+  btn.addEventListener('click',function(){
+    var on=btn.getAttribute('aria-pressed')!=='true';
+    apply(on);
+    try{localStorage.setItem('culprit-notes',on?'on':'off');}catch(e){}
+  });
+  var links=[].slice.call(document.querySelectorAll('.jump a'));
+  if(!('IntersectionObserver' in window)) return;
+  var byId={};
+  links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a;});
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting && byId[e.target.id]){
+        links.forEach(function(l){l.classList.remove('active');});
+        byId[e.target.id].classList.add('active');
+      }
+    });
+  },{rootMargin:'-35% 0px -60% 0px'});
+  Object.keys(byId).forEach(function(id){var el=document.getElementById(id); if(el) io.observe(el);});
+})();
+</script>
+</body>
+</html>
