@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NI Margin Comparison — Dynamic vs Traditional</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #ffffff;
+      color: #1a1a2e;
+      line-height: 1.5;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    // ─── Normal CDF (Abramowitz & Stegun) ───
+    function normalCDF(x) {
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+      const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x) / Math.sqrt(2);
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return 0.5 * (1.0 + sign * y);
+    }
+
+    // ─── Core NI computation ───
+    function computeWithMargin(pDES, pDCB, nDES, nDCB, margin) {
+      const rd = pDCB - pDES;
+      const se = Math.sqrt((pDCB * (1 - pDCB)) / nDCB + (pDES * (1 - pDES)) / nDES);
+      const ci95_lo = rd - 1.96 * se;
+      const ci95_hi = rd + 1.96 * se;
+      const z_ni = (rd - margin) / se;
+      const p_ni = normalCDF(z_ni);
+      const ni_met = ci95_hi < margin;
+      const rr_max = pDES > 0 ? (pDES + margin) / pDES : Infinity;
+      let fi = null;
+      if (ni_met) {
+        for (let i = 1; i <= 500; i++) {
+          const newDCB = (pDCB * nDCB + i) / nDCB;
+          const newRD = newDCB - pDES;
+          const newSE = Math.sqrt((newDCB * (1 - newDCB)) / nDCB + (pDES * (1 - pDES)) / nDES);
+          const newHi = newRD + 1.96 * newSE;
+          if (newHi >= margin) { fi = i; break; }
+        }
+      }
+      return { margin, rd, se, ci95_lo, ci95_hi, z_ni, p_ni, ni_met, rr_max, fi };
+    }
+
+    // ─── Build 4 scenarios ───
+    function buildScenarios(pDES, pDCB, nDES, nDCB) {
+      const pooled = (pDES + pDCB) / 2;
+      return [
+        { id: "dyn50",  label: "Dynamic 50%",     sub: "\u03B4 = 50% \u00D7 pooled",  margin: pooled * 0.50, type: "dynamic",     frac: 50, color: "#2563eb" },
+        { id: "dyn25",  label: "Dynamic 25%",     sub: "\u03B4 = 25% \u00D7 pooled",  margin: pooled * 0.25, type: "dynamic",     frac: 25, color: "#1d4ed8" },
+        { id: "trad50", label: "Traditional 50%", sub: "\u03B4 = 50% \u00D7 p_DES",   margin: pDES   * 0.50, type: "traditional", frac: 50, color: "#dc2626" },
+        { id: "trad25", label: "Traditional 25%", sub: "\u03B4 = 25% \u00D7 p_DES",   margin: pDES   * 0.25, type: "traditional", frac: 25, color: "#b91c1c" },
+      ].map(s => ({ ...s, result: computeWithMargin(pDES, pDCB, nDES, nDCB, s.margin) }));
+    }
+
+    // ─── Forest Plot ───
+    function ForestPlotMulti({ scenarioList }) {
+      const W = 780, H = 50 + scenarioList.length * 52 + 40;
+      const padL = 120, padR = 40, plotW = W - padL - padR;
+      const allLo = scenarioList.map(s => s.result.ci95_lo * 100);
+      const allHi = scenarioList.map(s => s.result.ci95_hi * 100);
+      const allMargins = scenarioList.map(s => s.result.margin * 100);
+      const xMin = Math.min(Math.min(...allLo), 0) - 0.8;
+      const xMax = Math.max(Math.max(...allHi), Math.max(...allMargins)) + 0.8;
+      const range = xMax - xMin;
+      const toX = v => padL + ((v - xMin) / range) * plotW;
+      const zeroX = toX(0);
+
+      return (
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 780, display: "block", margin: "0 auto" }}>
+          <line x1={zeroX} y1={20} x2={zeroX} y2={H - 30} stroke="#94a3b8" strokeWidth={1} strokeDasharray="3,3" />
+          <text x={zeroX} y={14} textAnchor="middle" fontSize={9} fill="#64748b" fontFamily="Inter, sans-serif">RD=0</text>
+          <line x1={padL} y1={H - 28} x2={W - padR} y2={H - 28} stroke="#334155" strokeWidth={1} />
+          {Array.from({ length: Math.ceil(range) + 1 }, (_, i) => {
+            const val = Math.ceil(xMin) + i;
+            if (val > xMax) return null;
+            const x = toX(val);
+            return (
+              <g key={i}>
+                <line x1={x} y1={H - 31} x2={x} y2={H - 25} stroke="#475569" strokeWidth={1} />
+                <text x={x} y={H - 14} textAnchor="middle" fontSize={9} fill="#64748b" fontFamily="Inter, sans-serif">{val}%</text>
+              </g>
+            );
+          })}
+          <text x={zeroX - 20} y={H - 4} textAnchor="end" fontSize={8} fill="#16a34a" fontFamily="Inter, sans-serif" fontWeight="600">Favors DCB</text>
+          <text x={zeroX + 20} y={H - 4} textAnchor="start" fontSize={8} fill="#dc2626" fontFamily="Inter, sans-serif" fontWeight="600">Favors DES</text>
+          {scenarioList.map((s, i) => {
+            const y = 42 + i * 52;
+            const { ci95_lo, ci95_hi, rd, margin, ni_met } = s.result;
+            const loX = toX(ci95_lo * 100);
+            const hiX = toX(ci95_hi * 100);
+            const rdX = toX(rd * 100);
+            const mX  = toX(margin * 100);
+            const lineColor = ni_met ? s.color : "#ef4444";
+            return (
+              <g key={s.id}>
+                <line x1={mX} y1={y - 16} x2={mX} y2={y + 16} stroke={s.color} strokeWidth={2} strokeDasharray="5,3" opacity={0.5} />
+                <text x={mX} y={y - 20} textAnchor="middle" fontSize={8} fill={s.color} fontFamily="Inter, sans-serif" fontWeight="600">
+                  {"\u03B4"}={(margin * 100).toFixed(2)}%
+                </text>
+                <line x1={loX} y1={y} x2={hiX} y2={y} stroke={lineColor} strokeWidth={3} />
+                <line x1={loX} y1={y - 7} x2={loX} y2={y + 7} stroke={lineColor} strokeWidth={2} />
+                <line x1={hiX} y1={y - 7} x2={hiX} y2={y + 7} stroke={lineColor} strokeWidth={2} />
+                <polygon points={`${rdX},${y - 8} ${rdX + 6},${y} ${rdX},${y + 8} ${rdX - 6},${y}`} fill={lineColor} />
+                <text x={padL - 10} y={y + 1} textAnchor="end" fontSize={10} fill={s.color} fontWeight="700" fontFamily="Inter, sans-serif">{s.label}</text>
+                <text x={padL - 10} y={y + 12} textAnchor="end" fontSize={8} fill="#94a3b8" fontFamily="Inter, sans-serif">{s.sub}</text>
+                <text x={W - padR + 10} y={y + 4} textAnchor="start" fontSize={11} fill={ni_met ? "#16a34a" : "#ef4444"} fontWeight="800" fontFamily="Inter, sans-serif">
+                  {ni_met ? "\u2713" : "\u2717"}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    }
+
+    // ─── Gauge Bar ───
+    function GaugeBar({ value, max, label, color, unit = "%" }) {
+      const pct = Math.min(Math.max((value / max) * 100, 0), 100);
+      return (
+        <div style={{ marginBottom: 6 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#64748b", marginBottom: 2 }}>
+            <span>{label}</span>
+            <span style={{ color, fontWeight: 700 }}>{value.toFixed(2)}{unit}</span>
+          </div>
+          <div style={{ height: 6, background: "#e2e8f0", borderRadius: 3, overflow: "hidden" }}>
+            <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 3, transition: "width 0.4s ease" }} />
+          </div>
+        </div>
+      );
+    }
+
+    // ─── Main Component ───
+    function NIMarginComparison() {
+      const [desPct, setDesPct] = useState(4.4);
+      const [dcbPct, setDcbPct] = useState(5.3);
+      const [nDES, setNDES]     = useState(1662);
+      const [nDCB, setNDCB]     = useState(1661);
+
+      const scens = useMemo(() => {
+        const pD = desPct / 100;
+        const pB = dcbPct / 100;
+        if (pD <= 0 || pB <= 0 || nDES <= 0 || nDCB <= 0) return null;
+        return buildScenarios(pD, pB, nDES, nDCB);
+      }, [desPct, dcbPct, nDES, nDCB]);
+
+      const inputStyle = {
+        width: "100%", padding: "10px 12px", border: "1px solid #cbd5e1",
+        borderRadius: 8, background: "#f8fafc", color: "#1e293b",
+        fontSize: 15, fontFamily: "Inter, sans-serif", outline: "none",
+        transition: "border-color 0.2s",
+      };
+      const labelStyle = {
+        fontSize: 11, color: "#64748b", fontWeight: 600,
+        marginBottom: 4, display: "block", letterSpacing: 0.3,
+      };
+      const cardStyle = {
+        background: "#ffffff", borderRadius: 12, padding: 20,
+        border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+      };
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#f8fafc", color: "#1e293b", fontFamily: "Inter, sans-serif", padding: "24px 16px" }}>
+          <div style={{ maxWidth: 840, margin: "0 auto" }}>
+
+            {/* Header */}
+            <div style={{ textAlign: "center", marginBottom: 28 }}>
+              <div style={{ fontSize: 11, letterSpacing: 3, color: "#2563eb", marginBottom: 6, fontWeight: 700, textTransform: "uppercase" }}>
+                Non-Inferiority Margin Comparison
+              </div>
+              <h1 style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", margin: "0 0 8px 0", lineHeight: 1.3 }}>
+                Dynamic vs Traditional NI Margin Analyzer
+              </h1>
+              <div style={{ fontSize: 13, color: "#64748b" }}>
+                Dynamic: {"\u03B4"} = f {"\u00D7"} (p<sub>DES</sub> + p<sub>DCB</sub>)/2 &nbsp;|&nbsp;
+                Traditional: {"\u03B4"} = f {"\u00D7"} p<sub>DES</sub>
+              </div>
+            </div>
+
+            {/* How to Use */}
+            <div style={{ ...cardStyle, marginBottom: 20, borderLeft: "4px solid #2563eb" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>How to Use</div>
+              <div style={{ fontSize: 12, color: "#475569", lineHeight: 1.7 }}>
+                <strong>1.</strong> Enter your trial's event rates (%) for both DES and DCB arms.<br/>
+                <strong>2.</strong> Enter sample sizes for each arm.<br/>
+                <strong>3.</strong> The tool instantly computes 4 NI margin scenarios (Dynamic 50%, Dynamic 25%, Traditional 50%, Traditional 25%) and shows whether non-inferiority is met under each.
+              </div>
+            </div>
+
+            {/* Input fields */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 12, marginBottom: 24 }}>
+              <div>
+                <label style={labelStyle}>DES Event Rate (%)</label>
+                <input type="number" step="0.1" min="0.1" max="50" value={desPct}
+                  onChange={e => setDesPct(+e.target.value)} style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = '#2563eb'}
+                  onBlur={e => e.target.style.borderColor = '#cbd5e1'} />
+              </div>
+              <div>
+                <label style={labelStyle}>DCB Event Rate (%)</label>
+                <input type="number" step="0.1" min="0.1" max="50" value={dcbPct}
+                  onChange={e => setDcbPct(+e.target.value)} style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = '#2563eb'}
+                  onBlur={e => e.target.style.borderColor = '#cbd5e1'} />
+              </div>
+              <div>
+                <label style={labelStyle}>n (DES arm)</label>
+                <input type="number" step="1" min="10" value={nDES}
+                  onChange={e => setNDES(+e.target.value)} style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = '#2563eb'}
+                  onBlur={e => e.target.style.borderColor = '#cbd5e1'} />
+              </div>
+              <div>
+                <label style={labelStyle}>n (DCB arm)</label>
+                <input type="number" step="1" min="10" value={nDCB}
+                  onChange={e => setNDCB(+e.target.value)} style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = '#2563eb'}
+                  onBlur={e => e.target.style.borderColor = '#cbd5e1'} />
+              </div>
+            </div>
+
+            {scens && (
+              <>
+                {/* Forest Plot */}
+                <div style={{ ...cardStyle, marginBottom: 16 }}>
+                  <div style={{ fontSize: 12, color: "#2563eb", marginBottom: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    Forest Plot — 4-Scenario Comparison
+                  </div>
+                  <ForestPlotMulti scenarioList={scens} />
+                </div>
+
+                {/* Comparison Table */}
+                <div style={{ ...cardStyle, marginBottom: 16, overflowX: "auto" }}>
+                  <div style={{ fontSize: 12, color: "#2563eb", marginBottom: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    Comparison Table
+                  </div>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+                    <thead>
+                      <tr>
+                        {["", "Dynamic 50%", "Dynamic 25%", "Traditional 50%", "Traditional 25%"].map((h, i) => (
+                          <th key={i} style={{
+                            padding: "10px 8px", background: "#f1f5f9",
+                            color: i === 0 ? "#64748b" : scens[i - 1].color,
+                            textAlign: i === 0 ? "left" : "center",
+                            borderBottom: "2px solid #e2e8f0", fontWeight: 700, fontSize: 11,
+                          }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { label: "Margin Formula",         fn: s => s.type === "dynamic" ? `${s.frac}% \u00D7 pooled` : `${s.frac}% \u00D7 p_DES` },
+                        { label: "Calculated Margin (\u03B4)",   fn: s => `${(s.result.margin * 100).toFixed(2)}%` },
+                        { label: "Max Acceptable DCB Rate", fn: s => `${((desPct / 100 + s.result.margin) * 100).toFixed(2)}%` },
+                        { label: "Max Relative Risk",       fn: s => `${s.result.rr_max.toFixed(2)}\u00D7`,
+                          hl: s => s.result.rr_max > 1.5 ? "#dc2626" : s.result.rr_max > 1.3 ? "#ea580c" : "#16a34a" },
+                        { label: "Relative Excess Tolerance", fn: s => `${((s.result.rr_max - 1) * 100).toFixed(1)}%`,
+                          hl: s => s.result.rr_max > 1.5 ? "#dc2626" : s.result.rr_max > 1.3 ? "#ea580c" : "#16a34a" },
+                        { label: "Risk Difference (RD)",    fn: s => `${(s.result.rd * 100).toFixed(2)}%` },
+                        { label: "95% CI Upper Bound",      fn: s => `${(s.result.ci95_hi * 100).toFixed(2)}%` },
+                        { label: "Upper CI < Margin?",      fn: s => s.result.ni_met ? "Yes" : "No",
+                          hl: s => s.result.ni_met ? "#16a34a" : "#dc2626" },
+                        { label: "P-value (NI)",            fn: s => s.result.p_ni < 0.0001 ? "<0.0001" : s.result.p_ni.toFixed(4) },
+                        { label: "NI Conclusion",           fn: s => s.result.ni_met ? "MET" : "NOT MET",
+                          hl: s => s.result.ni_met ? "#16a34a" : "#dc2626" },
+                        { label: "Fragility Index",         fn: s => s.result.fi !== null ? s.result.fi.toString() : "\u2014",
+                          hl: s => s.result.fi !== null && s.result.fi <= 5 ? "#dc2626" : "#64748b" },
+                      ].map((row, ri) => (
+                        <tr key={ri} style={{ background: ri % 2 === 0 ? "#ffffff" : "#f8fafc" }}>
+                          <td style={{ padding: "8px 10px", borderBottom: "1px solid #f1f5f9", color: "#475569", fontWeight: 600, fontSize: 11 }}>
+                            {row.label}
+                          </td>
+                          {scens.map((s, si) => {
+                            const val = row.fn(s);
+                            const clr = row.hl ? row.hl(s) : "#1e293b";
+                            const isBold = row.label === "NI Conclusion" || row.label === "Max Relative Risk" || row.label === "Upper CI < Margin?";
+                            return (
+                              <td key={si} style={{
+                                padding: "8px 10px", textAlign: "center",
+                                borderBottom: "1px solid #f1f5f9",
+                                color: clr, fontWeight: isBold ? 700 : 500,
+                              }}>{val}</td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Side-by-side gauge cards */}
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 16 }}>
+                  <div style={cardStyle}>
+                    <div style={{ fontSize: 12, color: "#2563eb", marginBottom: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                      f = 50% Comparison
+                    </div>
+                    {[scens[0], scens[2]].map(s => (
+                      <div key={s.id} style={{
+                        marginBottom: 12, padding: 12, background: "#f8fafc",
+                        borderRadius: 8, borderLeft: `3px solid ${s.color}`,
+                      }}>
+                        <div style={{ fontSize: 12, color: s.color, fontWeight: 700, marginBottom: 8 }}>{s.label}</div>
+                        <GaugeBar label="Margin (\u03B4)" value={s.result.margin * 100} max={desPct * 1.5} color={s.color} />
+                        <GaugeBar label="Max RR \u2212 1" value={(s.result.rr_max - 1) * 100} max={100}
+                          color={s.result.rr_max > 1.5 ? "#dc2626" : "#16a34a"} />
+                        <div style={{
+                          fontSize: 11, fontWeight: 700, textAlign: "center", marginTop: 6, padding: "4px 0",
+                          color: s.result.ni_met ? "#16a34a" : "#dc2626",
+                          background: s.result.ni_met ? "#f0fdf4" : "#fef2f2",
+                          borderRadius: 4,
+                        }}>
+                          {s.result.ni_met ? "\u2713 NI MET" : "\u2717 NI NOT MET"}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div style={cardStyle}>
+                    <div style={{ fontSize: 12, color: "#2563eb", marginBottom: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                      f = 25% Comparison
+                    </div>
+                    {[scens[1], scens[3]].map(s => (
+                      <div key={s.id} style={{
+                        marginBottom: 12, padding: 12, background: "#f8fafc",
+                        borderRadius: 8, borderLeft: `3px solid ${s.color}`,
+                      }}>
+                        <div style={{ fontSize: 12, color: s.color, fontWeight: 700, marginBottom: 8 }}>{s.label}</div>
+                        <GaugeBar label="Margin (\u03B4)" value={s.result.margin * 100} max={desPct * 1.5} color={s.color} />
+                        <GaugeBar label="Max RR \u2212 1" value={(s.result.rr_max - 1) * 100} max={100}
+                          color={s.result.rr_max > 1.5 ? "#dc2626" : "#16a34a"} />
+                        <div style={{
+                          fontSize: 11, fontWeight: 700, textAlign: "center", marginTop: 6, padding: "4px 0",
+                          color: s.result.ni_met ? "#16a34a" : "#dc2626",
+                          background: s.result.ni_met ? "#f0fdf4" : "#fef2f2",
+                          borderRadius: 4,
+                        }}>
+                          {s.result.ni_met ? "\u2713 NI MET" : "\u2717 NI NOT MET"}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mathematical Framework */}
+                <div style={{ ...cardStyle, marginBottom: 16 }}>
+                  <div style={{ fontSize: 12, color: "#2563eb", marginBottom: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    Mathematical Framework
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: 12, lineHeight: 1.8 }}>
+                    <div style={{ padding: 14, background: "#eff6ff", borderRadius: 8, borderTop: "3px solid #2563eb" }}>
+                      <div style={{ color: "#2563eb", fontWeight: 700, marginBottom: 8 }}>DYNAMIC MARGIN (Pooled-Based)</div>
+                      <div style={{ color: "#334155" }}>{"\u03B4"} = f {"\u00D7"} (p<sub>DES</sub> + p<sub>DCB</sub>) / 2</div>
+                      <div style={{ color: "#64748b", marginTop: 8 }}>
+                        NI condition: p<sub>DCB</sub> {"<"} p<sub>DES</sub> {"\u00D7"} (2+f) / (2{"\u2212"}f)
+                      </div>
+                      <div style={{ marginTop: 10 }}>
+                        <div style={{ color: "#475569", fontSize: 11 }}>
+                          Theoretical max RR (f=50%): <span style={{ color: "#ea580c", fontWeight: 700 }}>1.67{"\u00D7"}</span>
+                        </div>
+                        <div style={{ color: "#475569", fontSize: 11 }}>
+                          Theoretical max RR (f=25%): <span style={{ color: "#16a34a", fontWeight: 700 }}>1.29{"\u00D7"}</span>
+                        </div>
+                      </div>
+                      <div style={{ color: "#64748b", fontSize: 11, marginTop: 10 }}>
+                        Relative ceiling is constant — independent of event rate.<br />
+                        Margin auto-shrinks when event rates are low.<br />
+                        Poor DCB performance slightly widens margin via pooled rate.
+                      </div>
+                    </div>
+
+                    <div style={{ padding: 14, background: "#fef2f2", borderRadius: 8, borderTop: "3px solid #dc2626" }}>
+                      <div style={{ color: "#dc2626", fontWeight: 700, marginBottom: 8 }}>TRADITIONAL MARGIN (DES-Based)</div>
+                      <div style={{ color: "#334155" }}>{"\u03B4"} = f {"\u00D7"} p<sub>DES</sub></div>
+                      <div style={{ color: "#64748b", marginTop: 8 }}>
+                        NI condition: p<sub>DCB</sub> {"<"} p<sub>DES</sub> {"\u00D7"} (1 + f)
+                      </div>
+                      <div style={{ marginTop: 10 }}>
+                        <div style={{ color: "#475569", fontSize: 11 }}>
+                          Theoretical max RR (f=50%): <span style={{ color: "#ea580c", fontWeight: 700 }}>1.50{"\u00D7"}</span>
+                        </div>
+                        <div style={{ color: "#475569", fontSize: 11 }}>
+                          Theoretical max RR (f=25%): <span style={{ color: "#16a34a", fontWeight: 700 }}>1.25{"\u00D7"}</span>
+                        </div>
+                      </div>
+                      <div style={{ color: "#64748b", fontSize: 11, marginTop: 10 }}>
+                        Relative ceiling is exactly equal to f.<br />
+                        Completely independent of DCB performance.<br />
+                        More transparent and easier to justify clinically.<br />
+                        Can become very narrow if control event rate is low.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Key Insight */}
+                <div style={{
+                  ...cardStyle, marginBottom: 16,
+                  background: "#fffbeb",
+                  borderLeft: "4px solid #f59e0b",
+                }}>
+                  <div style={{ fontSize: 12, color: "#b45309", marginBottom: 8, fontWeight: 700 }}>
+                    KEY INSIGHT: WHY THE DYNAMIC MARGIN IS ALWAYS WIDER
+                  </div>
+                  <div style={{ fontSize: 12, lineHeight: 1.8, color: "#475569" }}>
+                    <p style={{ margin: "0 0 8px 0" }}>
+                      When DCB performs worse than DES (which is the scenario under test in an NI trial),
+                      the pooled rate is always higher than the DES rate alone. Therefore, for the same fraction f:
+                    </p>
+                    <div style={{
+                      padding: "10px 16px", background: "#ffffff", borderRadius: 6, border: "1px solid #e2e8f0",
+                      fontSize: 13, color: "#0f172a", textAlign: "center", margin: "10px 0", fontWeight: 600,
+                    }}>
+                      f {"\u00D7"} pooled {">"} f {"\u00D7"} p<sub>DES</sub> &nbsp;{"\u27F9"}&nbsp; Dynamic margin {">"} Traditional margin &nbsp;{"\u27F9"}&nbsp; Easier to pass NI
+                    </div>
+                    <p style={{ margin: "8px 0 0 0" }}>
+                      With the SELUTION data (DES {desPct}%, DCB {dcbPct}%), the difference at f=50% is:{" "}
+                      <span style={{ color: "#2563eb", fontWeight: 700 }}>
+                        {(scens[0].result.margin * 100).toFixed(2)}%
+                      </span> (dynamic) vs{" "}
+                      <span style={{ color: "#dc2626", fontWeight: 700 }}>
+                        {(scens[2].result.margin * 100).toFixed(2)}%
+                      </span> (traditional).
+                      {" "}This {((scens[0].result.margin - scens[2].result.margin) * 100).toFixed(2)} pp difference
+                      is what separates a pass from a fail in this trial.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Interpretation */}
+                <div style={{ ...cardStyle, fontSize: 13, lineHeight: 1.7, color: "#475569" }}>
+                  <div style={{ fontSize: 12, color: "#2563eb", marginBottom: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    Interpretation
+                  </div>
+                  {(() => {
+                    const met = scens.filter(s => s.result.ni_met);
+                    const notMet = scens.filter(s => !s.result.ni_met);
+                    if (met.length === 4) {
+                      return <p style={{ margin: 0 }}>With the current data, non-inferiority is met under all four margin scenarios.</p>;
+                    }
+                    if (notMet.length === 4) {
+                      return <p style={{ margin: 0 }}>With the current data, non-inferiority is not met under any of the four margin scenarios.</p>;
+                    }
+                    return (
+                      <p style={{ margin: 0 }}>
+                        With the current data, NI is met only under{" "}
+                        <strong style={{ color: "#16a34a" }}>
+                          {met.map(s => s.label).join(", ")}
+                        </strong>
+                        , while it fails under{" "}
+                        <strong style={{ color: "#dc2626" }}>
+                          {notMet.map(s => s.label).join(", ")}
+                        </strong>.
+                        {" "}This demonstrates how sensitive the NI conclusion is to the choice of margin definition
+                        and preservation fraction. The fact that the trial result changes from "non-inferior" to
+                        "not non-inferior" depending on whether the margin is anchored to the pooled rate or
+                        the control rate alone underscores the fragility of the evidence and the critical importance
+                        of margin selection in NI trial design.
+                      </p>
+                    );
+                  })()}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<NIMarginComparison />);
+  </script>
+</body>
+</html>

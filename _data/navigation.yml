@@ -1,0 +1,23 @@
+# Order of the links in the header of the website.
+
+main:
+  - title: "Publications"
+    url: /publications/
+
+  - title: "LLM"
+    url: /llm/
+
+  - title: "ML/AI"
+    url: /ml-ai/
+
+  - title: "Biostatistics"
+    url: /biostatistics/
+
+  - title: "Reviews"
+    url: /reviews/
+
+  - title: "Projects"
+    url: /myprojects/
+
+  - title: "CV"
+    url: /cv/

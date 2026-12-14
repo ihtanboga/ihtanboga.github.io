@@ -1,0 +1,13 @@
+---
+layout: archive
+title: "Biostatistics"
+permalink: /biostatistics/
+author_profile: true
+---
+
+{% include base_path %}
+
+{% assign items = site.biostatistics | sort: "date" | reverse %}
+{% for post in items %}
+  {% include archive-single.html %}
+{% endfor %}

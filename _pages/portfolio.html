@@ -1,0 +1,15 @@
+---
+layout: archive
+title: "Projects"
+permalink: /myprojects/
+author_profile: true
+redirect_from:
+  - /portfolio/
+---
+
+{% include base_path %}
+
+{% assign items = site.portfolio | sort: "order" %}
+{% for post in items %}
+  {% include archive-single.html %}
+{% endfor %}

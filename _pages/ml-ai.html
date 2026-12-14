@@ -1,0 +1,13 @@
+---
+layout: archive
+title: "ML/AI"
+permalink: /ml-ai/
+author_profile: true
+---
+
+{% include base_path %}
+
+{% assign items = site.mlai | sort: "date" | reverse %}
+{% for post in items %}
+  {% include archive-single.html %}
+{% endfor %}
